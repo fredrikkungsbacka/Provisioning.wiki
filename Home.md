@@ -1,7 +1,7 @@
 # Welcome to the Provisioning wiki!
 ## Menyalternativ
 ### 1
-- Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB serieadapter. Endast enheter som stöds accepteras här. Frågar om du vill göra en factory default på switchen. Tar bort konfiguration samt vlan-databas. Kommer inte automatiskt att starta om switchen. 
+Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB serieadapter. Endast enheter som stöds accepteras här. Frågar om du vill göra en factory default på switchen. Tar bort konfiguration samt vlan-databas. Kommer inte automatiskt att starta om switchen. 
 ### 2
 Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB seriell-adapter.
 Används för att provisionera nya eller gamla switchar som helt saknar tidigare konfiguration (se 1)
@@ -15,65 +15,65 @@ För att kunna fungera måste scriptet göra vissa antaganden. Ett är att alla 
 Namnet på enheten läggs in i DNS för enkel åtkomst.
 Allt i CLI loggas till filen "Mina Dokument"\SecureCRT\Logs\Provisioning_YYMMDD.log
 ### 3
-- Lägger till en switch i Solarwinds och DNA-Center. Man behöver bara lägga in den på en karta.
- Tar en del tid utan dialog om allt fungerar.
+Lägger till en switch i Solarwinds och DNA-Center. Man behöver bara lägga in den på en karta.
+Tar en del tid utan dialog om allt fungerar.
 ### 4
-- Ta bort en switch ur Solarwinds, ISE och DNA-Center
+Ta bort en switch ur Solarwinds, ISE och DNA-Center
 ### 5
-- Döper om en enhet. Sker via ssh mot enheten men även ISE och DNA-Center. Solarwinds gör en rediscovery var 30:e minut, så den behöver inte synkas manuellt.
+Döper om en enhet. Sker via ssh mot enheten men även ISE och DNA-Center. Solarwinds gör en rediscovery var 30:e minut, så den behöver inte synkas manuellt.
 ### 8
-- Lägger till en bredbandsenhet i ISE som network device
+Lägger till en bredbandsenhet i ISE som network device
 ### 9
-- Manuell uppgradering och schemalagd omstart av switch via SSH
+Manuell uppgradering och schemalagd omstart av switch via SSH
 ### 10
-- Rensa en valfri port och göra till en lokal trunk
+Rensa en valfri port och göra till en lokal trunk
 ### 11
-- Rensa en valfri port och göra till en ISE accessport
+Rensa en valfri port och göra till en ISE accessport
 ### 12
-- Rensa en valfri port och göra till en trunk mot KBN
+Rensa en valfri port och göra till en trunk mot KBN
 ### 13
-- Rensa en valfri port och göra till en extern accessport
+Rensa en valfri port och göra till en extern accessport
 ### 14
-- Göra ett ISE undantag för vlan på en ISE accessport
+Göra ett ISE undantag för vlan på en ISE accessport
 ### 15
-- Default av en port och markera som ledig
+Default av en port och markera som ledig
 ### 20
-- "MABa" en enhet eller kommaseparerad lista av enheter
+"MABa" en enhet eller kommaseparerad lista av enheter
 ### 21
-- Skapa en ny enhet utan att denna varit ansluten innan
+Skapa en ny enhet utan att denna varit ansluten innan
 ### 30
-- Visa detaljer för endpoint från macadress
+Visa detaljer för endpoint från macadress
 ### 31
-- Visa "auth sess" för alla accessportar
+Visa "auth sess" för alla accessportar
 ### 32
-- Visa "last input" för alla accessportar
+Visa "last input" för alla accessportar
 ### 40
-- Ansluter alla serieportar med 9600 baud
+Ansluter alla serieportar med 9600 baud
 ### 41
-- Ansluter alla serieportar med 115200 baud
+Ansluter alla serieportar med 115200 baud
 ### 42
-- Anslut en SSH session
+Anslut en SSH session
 ### 43
-- Spara aktiv session till rooten av Session Manager
+Spara aktiv session till rooten av Session Manager
 ### 50
-- En funktion vi kallar quickfix, läser en fil med adresser och en med kommandon som körs på varje enhet angiven i listan med adresser.
+En funktion vi kallar quickfix, läser en fil med adresser och en med kommandon som körs på varje enhet angiven i listan med adresser.
 Första dialogen frågar om en fil med ipadresser, en per rad. Andra dialogen tar en lista med kommandon, en per rad. Listan med kommandon är precis de du själv skulle skriva inklusive "config terminal" och "write memory"
 Viss verifiering sker, som stoppar fortsatt exekvering om ett kommando inte skulle fungera.
 ### 60
-- Skapa ny CSR med privat nyckel
+Skapa ny CSR med privat nyckel
 Syns enbart för utvecklare
 ### 61
-- Skapa PFX från befintligt certifikat
+Skapa PFX från befintligt certifikat
 Syns enbart för utvecklare
 ### 95
-- Backup av Passbolts delade resurser
+Backup av Passbolts delade resurser
 ### 96
-- Tar fram id som används av 20 ovan.
+Tar fram id som används av 20 ovan.
 Syns enbart för utvecklare
 ### 97
-- Används för test
+Används för test
 Syns enbart för utvecklare
 ### 98
-- Öppnar ett browserfönster till dokumentationen av scriptet
+Öppnar ett browserfönster till dokumentationen av scriptet
 ### 99
-- Kommer snart
+Kommer snart
