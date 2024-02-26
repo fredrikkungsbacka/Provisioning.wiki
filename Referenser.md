@@ -1,53 +1,53 @@
-- Identity Service Engine External RESTful Services (ERS) Online SDK
+- Identity Service Engine External RESTful Services (ERS) Online SDK  
 https://ise-pan-01.infra.local:9060/ers/sdk
-- Module: ipaddress
+- Module: ipaddress  
 https://docs.python.org/3/library/ipaddress.html
-- SecureCRT scripting
+- SecureCRT scripting  
 https://www.vandyke.com/support/tips/scripting/index.html  
 Dokumentation av API finns i hjälpen i applikationen i avsnittet Scripting  
 https://forums.vandyke.com/showthread.php?t=12857
-- Module: requests
+- Module: requests  
 https://pypi.org/project/requests/  
 https://docs.python-requests.org/en/master/
-- Module: pySerial
+- Module: pySerial  
 https://pypi.org/project/pyserial/  
 https://github.com/pyserial/pyserial
 - Module: pip-system-certs
 https://pypi.org/project/pip-system-certs/
-- ISE Monitoring REST API
+- ISE Monitoring REST API  
 https://developer.cisco.com/docs/identity-services-engine/3.0/#!using-api-calls-for-session-management/session-counter-api-calls
-- Module: openpyxl
+- Module: openpyxl  
 https://pypi.org/project/openpyxl/
-- Module: passlib
+- Module: passlib  
 https://pypi.org/project/passlib/
-- Module: backports.pbkdf2
+- Module: backports.pbkdf2  
 https://pypi.org/project/backports.pbkdf2/
-- Module: pypsrp
+- Module: pypsrp  
 https://pypi.org/project/pypsrp/  
 https://github.com/jborean93/pypsrp
-- DNA-Center
+- DNA-Center  
 https://developer.cisco.com/docs/dna-center
-- Pylint
+- Pylint  
 https://pypi.org/project/pylint/  
 https://pylint.pycqa.org/en/latest/
-- Mypy
+- Mypy  
 https://github.com/python/mypy
-- Module: PyOpenSSL
+- Module: PyOpenSSL  
 https://pypi.org/project/pyOpenSSL/
-- Cisco Firepower Management Center RESP API
+- Cisco Firepower Management Center RESP API  
 https://firepower.infra.local/api/api-explorer
-- Passbolt
+- Passbolt  
 https://help.passbolt.com/api  
 https://pypi.org/project/py-passbolt/
-- Module: certifi
+- Module: certifi  
 https://pypi.org/project/certifi/  
 https://github.com/certifi/python-certifi
-- Module: urllib3
+- Module: urllib3  
 https://urllib3.readthedocs.io/en/latest/index.html
-- Module: pgpy
+- Module: pgpy  
 https://pypi.org/project/PGPy/  
 https://github.com/SecurityInnovation/PGPy
-- Module: copy
+- Module: copy  
 https://docs.python.org/3/library/copy.html
-- Module: pyspnego
+- Module: pyspnego  
 https://github.com/jborean93/pyspnego
