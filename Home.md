@@ -3,7 +3,7 @@
 ### 1
 - Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB serieadapter. Endast enheter som stöds accepteras här. Frågar om du vill göra en factory default på switchen. Tar bort konfiguration samt vlan-databas. Kommer inte automatiskt att starta om switchen. 
 ### 2
-- Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB seriell-adapter.
+Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB seriell-adapter.
 Används för att provisionera nya eller gamla switchar som helt saknar tidigare konfiguration (se 1)
 Scriptet rensar flash om det ledigt utrymme är otillräckligt. Scriptet kommer även att uppgradera switchen om det behövs med en interaktiv dialog.
 Scriptet löser problemet med att bufferten i en seriekonsol blir full och tappar tecken. Detta genom att anpassa hastigheten efter serialiseringen på serieporten.
