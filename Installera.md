@@ -1,0 +1,22 @@
+1. Installera SecureCRT 9.5 64-bit  
+[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/scrt-x64-bsafe.9.5.0.3241.exe?csf=1&web=1&e=oadol8)
+2. Installer Python 2.11 64-bit
+[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/python-3.11.4-amd64.exe?csf=1&web=1&e=cHeMli)  
+Vid installationen kryssa i "Add Python 3.11 to PATH"
+3. Anslut en godkänd USB-adapter
+4. Testa scriptet med menyalternativ 1, en switch behöver inte vara ansluten
+
+Vid behov finns specifika drivrutiner för vissa USB-adaptrar:
+### Cisco
+[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/Cisco/setup(x64).exe?csf=1&web=1&e=Pf9Rcj)  
+### Aten
+[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/Aten/UC232A_Windows_Setup.exe?csf=1&web=1&e=mi6h6K)  
+### Prolific
+[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/Prolific/PL23XX-M_LogoDriver_Setup_v301_20211221.exe?csf=1&web=1&e=12JrH2)  
+### FTDI
+[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/FTDI/CDM212364_Setup.exe?csf=1&web=1&e=jhA68d)  
+### SiLabs
+Gå till:
+C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\SILabs\CP210x_Universal_Windows_Driver  
+Högerklicka på filen silabser.inf, välj Install
+
