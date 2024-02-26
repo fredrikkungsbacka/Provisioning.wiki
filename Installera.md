@@ -22,3 +22,8 @@ Gå till:
 C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\SILabs\CP210x_Universal_Windows_Driver  
 Högerklicka på filen silabser.inf, välj Install
 
+## Optioner
+För Syntax Highlight finns ett annat projekt på Github som nås via:  
+[https://github.com/fredrikkungsbacka/keywords](https://github.com/fredrikkungsbacka/keywords)  
+Spara filen Cisco ini i "C:\Users\user\OneDrive - Kungsbacka kommun\Dokument\SecureCRT\config\Keywords"  
+Välj sedan denna i inställningarna för default eller utvald session
