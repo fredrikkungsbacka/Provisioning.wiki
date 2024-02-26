@@ -1,5 +1,3 @@
-# Welcome to the Provisioning wiki!
-## Menyalternativ
 ### 1
 Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB serieadapter. Endast enheter som stöds accepteras här. Frågar om du vill göra en factory default på switchen. Tar bort konfiguration samt vlan-databas. Kommer inte automatiskt att starta om switchen. 
 ### 2
