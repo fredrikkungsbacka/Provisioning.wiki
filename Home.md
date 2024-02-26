@@ -17,7 +17,7 @@ Allt i CLI loggas till filen "Mina Dokument"\SecureCRT\Logs\Provisioning_YYMMDD.
 ### 3
 - Lägger till en switch i Solarwinds och DNA-Center. Man behöver bara lägga in den på en karta.
  Tar en del tid utan dialog om allt fungerar.
-### Menyalternativ 4:
+### 4
 - Ta bort en switch ur Solarwinds, ISE och DNA-Center
 ### 5
 - Döper om en enhet. Sker via ssh mot enheten men även ISE och DNA-Center. Solarwinds gör en rediscovery var 30:e minut, så den behöver inte synkas manuellt.
