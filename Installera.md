@@ -8,6 +8,17 @@ Vid installationen kryssa i "Add Python 3.11 to PATH"
 3. Anslut en godkänd USB-adapter
 4. Testa scriptet med menyalternativ 1, en switch behöver inte vara ansluten
 
+## Passbolt
+1. Logga in i https://passbolt.kba.local
+2. Välj "Profil" i menyn under ditt namn uppe till höger
+3. Välj "Nyckelinspektör"
+4. Välj "Privat"
+5. Spara filen under "Mina Dokument\SecureCRT\Provisioning"
+
+Viktigt:
+När lösenordet bytes, måste den privata nyckeln laddas ned på nytt
+
+
 ## Drivrutiner
 Vid behov finns specifika drivrutiner för vissa USB-adaptrar:
 ### Cisco
