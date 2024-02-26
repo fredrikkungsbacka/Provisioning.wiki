@@ -6,12 +6,12 @@ Ta bort osäkerhet genom att eliminera felmeddelanden som normalt uppstår med f
 ### Scriptet
 Scriptet är gjort i Python för att användas med SecureCRT.
 
-Scriptet utvecklas med målet…
-• …att scriptet fritt skall kunna distribueras utanför kommunen, vis exempelvis Github (Kommer att gå med valda delar)
-• …att inga inställningar eller konfiguration specifika för Kungsbacka exponeras i scriptet (Uppfylles fullt ut)
-• …att det skall fungera med Windows, men gå att skala till andra OS på sikt (uppfylles fullt ut)
-• …att gällande "best-practise" när det gäller kodning i Python skall följas (hoppas det…)
-• …att dokumentationen skall vara tydlig och beskrivande för andra som kan tänkas läsa koden
+Scriptet utvecklas med målet…  
+• …att scriptet fritt skall kunna distribueras utanför kommunen, vis exempelvis Github (Kommer att gå med valda delar)  
+• …att inga inställningar eller konfiguration specifika för Kungsbacka exponeras i scriptet (Uppfylles fullt ut)  
+• …att det skall fungera med Windows, men gå att skala till andra OS på sikt (uppfylles fullt ut)  
+• …att gällande "best-practise" när det gäller kodning i Python skall följas (hoppas det…)  
+• …att dokumentationen skall vara tydlig och beskrivande för andra som kan tänkas läsa koden  
  
 Scriptet använder API för att integrera med olika stödsystem.
 Verifiering av filer och inmatning av data via dialogerna sker, samt att verifiering sker av de fysiska egenskaperna på respektive switchmodell.
