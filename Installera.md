@@ -1,3 +1,4 @@
+## Instruktion
 1. Installera SecureCRT 9.5 64-bit  
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/scrt-x64-bsafe.9.5.0.3241.exe?csf=1&web=1&e=oadol8)
 2. Installer Python 2.11 64-bit
@@ -6,6 +7,7 @@ Vid installationen kryssa i "Add Python 3.11 to PATH"
 3. Anslut en godkänd USB-adapter
 4. Testa scriptet med menyalternativ 1, en switch behöver inte vara ansluten
 
+## Drivrutiner
 Vid behov finns specifika drivrutiner för vissa USB-adaptrar:
 ### Cisco
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/Cisco/setup(x64).exe?csf=1&web=1&e=Pf9Rcj)  
