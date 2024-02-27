@@ -19,6 +19,8 @@ Tar en del tid utan dialog om allt fungerar.
 Ta bort en switch ur Solarwinds, ISE och DNA-Center
 ### 5
 Döper om en enhet. Sker via ssh mot enheten men även ISE och DNA-Center. Solarwinds gör en rediscovery var 30:e minut, så den behöver inte synkas manuellt.
+### 7
+Kommer snart
 ### 8
 Lägger till en bredbandsenhet i ISE som network device
 ### 9
