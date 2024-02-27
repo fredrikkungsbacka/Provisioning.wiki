@@ -31,7 +31,7 @@ Vid behov finns specifika drivrutiner för vissa USB-adaptrar:
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/FTDI/CDM212364_Setup.exe?csf=1&web=1&e=jhA68d)  
 ### SiLabs
 Gå till:
-C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\SILabs\CP210x_Universal_Windows_Driver  
+"C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\SILabs\CP210x_Universal_Windows_Driver"  
 Högerklicka på filen silabser.inf, välj Install.
 
 ## Optioner
