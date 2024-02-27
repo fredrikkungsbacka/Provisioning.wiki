@@ -13,12 +13,12 @@ För att kunna fungera måste scriptet göra vissa antaganden. Ett är att alla 
 Namnet på enheten läggs in i DNS för enkel åtkomst.
 Allt i CLI loggas till filen "Mina Dokument"\SecureCRT\Logs\Provisioning_YYMMDD.log
 ### 3
-Lägger till en switch i Solarwinds och DNA-Center. Man behöver bara lägga in den på en karta.
+Lägger till en switch i Solarwinds och Catalyst Center. Man behöver bara lägga in den på en karta.
 Tar en del tid utan dialog om allt fungerar.
 ### 4
-Ta bort en switch ur Solarwinds, ISE och DNA-Center
+Ta bort en switch ur Solarwinds, ISE och Catalyst Center
 ### 5
-Döper om en enhet. Sker via ssh mot enheten men även ISE och DNA-Center. Solarwinds gör en rediscovery var 30:e minut, så den behöver inte synkas manuellt.
+Döper om en enhet. Sker via ssh mot enheten men även ISE och Catalyst Center. Solarwinds gör en rediscovery var 30:e minut, så den behöver inte synkas manuellt.
 ### 7
 Kommer snart
 ### 8
