@@ -33,8 +33,8 @@ Scriptet kan även köras från "Button Bar", där man anger det menyval man aut
 
 ### Dokumentation
 I koden finns hänvisningar för regex till rexexr.com med exempel.
-Övrig dokumentation finns i koden
+Övrig dokumentation finns i koden.
 Koden verifieras med Pylint och ger 10 av 10 poäng!
-Koden verifieras med Mypy utan anmärkning!
+Koden verifieras med Mypy utan anmärkning!  
 Versionshistorik: https://github.com/fredrikkungsbacka/Provisioning/blob/main/CHANGELOG.md
 
