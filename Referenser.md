@@ -32,8 +32,6 @@ https://pypi.org/project/pylint/
 https://pylint.pycqa.org/en/latest/
 - Mypy  
 https://github.com/python/mypy
-- Module: PyOpenSSL  
-https://pypi.org/project/pyOpenSSL/
 - Cisco Firepower Management Center RESP API  
 https://firepower.infra.local/api/api-explorer
 - Passbolt  
@@ -51,3 +49,5 @@ https://github.com/SecurityInnovation/PGPy
 https://docs.python.org/3/library/copy.html
 - Module: pyspnego  
 https://github.com/jborean93/pyspnego
+- Module: cryptography
+https://pypi.org/project/cryptography/
