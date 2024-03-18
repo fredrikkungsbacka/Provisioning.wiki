@@ -50,4 +50,6 @@ https://docs.python.org/3/library/copy.html
 - Module: pyspnego  
 https://github.com/jborean93/pyspnego
 - Module: cryptography  
-https://pypi.org/project/cryptography/
+https://pypi.org/project/cryptography/  
+https://cryptography.io/en/latest/  
+https://github.com/pyca/cryptography
