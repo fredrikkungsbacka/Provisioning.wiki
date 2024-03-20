@@ -16,8 +16,6 @@ https://github.com/pyserial/pyserial
 https://pypi.org/project/pip-system-certs/
 - ISE Monitoring REST API  
 https://developer.cisco.com/docs/identity-services-engine/3.0/#!using-api-calls-for-session-management/session-counter-api-calls
-- Module: openpyxl  
-https://pypi.org/project/openpyxl/
 - Module: passlib  
 https://pypi.org/project/passlib/
 - Module: backports.pbkdf2  
@@ -53,3 +51,6 @@ https://github.com/jborean93/pyspnego
 https://pypi.org/project/cryptography/  
 https://cryptography.io/en/latest/  
 https://github.com/pyca/cryptography
+- Module: pandas  
+https://pandas.pydata.org/
+
