@@ -1,7 +1,7 @@
 ## Instruktion
 1. Installera SecureCRT 9.5 64-bit  
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/scrt-x64-bsafe.9.5.0.3241.exe?csf=1&web=1&e=oadol8)  
-Välj konfigurations bibliotek "C:\Users\user\OneDrive - Kungsbacka kommun\Dokument\SecureCRT\config"
+Välj konfigurations bibliotek "Mina Dokument\SecureCRT\config"
 2. Installera Python 3.11 64-bit  
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/python-3.11.9-amd64.exe?csf=1&web=1&e=cHeMli)  
 Vid installationen kryssa i "Add Python 3.11 to PATH"
