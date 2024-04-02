@@ -75,5 +75,4 @@ Används för test
 Syns enbart för utvecklare
 ### 98
 Öppnar ett browserfönster till dokumentationen av scriptet
-### 99
-Kommer snart
+
