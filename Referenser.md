@@ -53,4 +53,8 @@ https://cryptography.io/en/latest/
 https://github.com/pyca/cryptography
 - Module: pandas  
 https://pandas.pydata.org/
+- Module: openpyxl  
+https://pypi.org/project/openpyxl/  
+https://openpyxl.readthedocs.io/  
+
 
