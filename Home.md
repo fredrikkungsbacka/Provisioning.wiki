@@ -7,17 +7,17 @@ Remove uncertainty by eliminating error messages that normally occur with featur
 ### The script
 The script is made in Python to be used with SecureCRT.
 
-The script is developed with the goal…
-• ...that the script can be freely distributed outside the municipality, via for example Github (Only with selected parts)
-• ...that no settings or configuration specific to Kungsbacka are exposed in the script (Fully fulfilled)
-• ...that it should work with Windows, but be able to scale to other OSes in the long term (fully fulfilled)
-• ...that current "best-practice" regarding coding in Python must be followed (hopefully so...)
-• ...that the documentation must be clear and descriptive for others who might read the code
+The script is developed with the goal…  
+• ...that the script can be freely distributed outside the municipality, via for example Github (Only with selected parts)  
+• ...that no settings or configuration specific to Kungsbacka are exposed in the script (Fully fulfilled)  
+• ...that it should work with Windows, but be able to scale to other OSes in the long term (fully fulfilled)  
+• ...that current "best-practice" regarding coding in Python must be followed (hopefully so...)  
+• ...that the documentation must be clear and descriptive for others who might read the code  
 
 The script uses the API to integrate with various support systems.
 Verification of files and input of data via the dialogs takes place, as well as verification of the physical properties of the respective switch model.
 There is an integration via SecureCRT so some functions in the script are unique for this, the script will not work without this application.
-JSON files are used for settings and information about networks and supported switch models. This is to create a dynamic in which changes can take place without the source code having to change.
+JSON files are used for settings and information about networks and supported switch models. This is to create a dynamic in which changes can take place without the source code having to change.  
 Information is retrieved from the property register in the form of an export to Excel.
 
 The script can be found in Network's Team files under the Scripts directory. When the script is executed via SecureCRT a menu will appear. You always return to this menu when an option has been completed.
