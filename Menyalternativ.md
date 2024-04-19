@@ -1,78 +1,77 @@
 ### 1
-Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB serieadapter. Endast enheter som stöds accepteras här. Frågar om du vill göra en factory default på switchen. Tar bort konfiguration samt vlan-databas. Kommer inte automatiskt att starta om switchen. 
+This option creates a session to the serial port automatically with a supported USB serial adapter. Only supported devices are accepted here. Asks if you want to do a factory default on the switch. Removes configuration and vlan database. Will not automatically reboot the switch.
 ### 2
-Detta alternativ skapar en session mot serieporten automatiskt med en supporterad USB seriell-adapter.  
-Används för att provisionera nya eller gamla switchar som helt saknar tidigare konfiguration (se 1).  
-Scriptet rensar flash om det ledigt utrymme är otillräckligt. Scriptet kommer även att uppgradera switchen om det behövs med en interaktiv dialog.  
-Scriptet löser problemet med att bufferten i en seriekonsol blir full och tappar tecken. Detta genom att anpassa hastigheten efter serialiseringen på serieporten.  
-Du måste bestämma vlan innan du startar scriptet! Scriptet kommer att allokera och reservera en ledig ipadress åt dig.  
-Kan användas på samtliga av de modeller av switchar som vi använder i vår miljö.  
-Efteråt har du en switch som är uppgraderad, konfigurerad och är redo att användas. Den har vlan 53 och managementvlan (40-46). De andra måste du lägga till och namna rätt samt lägga till i eventuell KBN-trunk.  
-Den blir upplagd som en "network device" i ISE samt ipadress är allokerad i IPAM. Innan det sker har switchens namn och ipadress verifierats så att det inte redan används.  
-För att kunna fungera måste scriptet göra vissa antaganden. Ett är att alla klassiska accessportar är just accessportar. Det gör att exempelvis på en 24-portars switch är samtliga RJ45-portar accessportar och de andra SFP-portarna är trunkar.   
-Namnet på enheten läggs in i DNS för enkel åtkomst.  
-Allt i CLI loggas till filen "Mina Dokument"\SecureCRT\Logs\Provisioning_YYMMDD.log
+This option creates a session to the serial port automatically with a supported USB serial adapter.
+Used to provision new or old switches completely devoid of previous configuration (see 1).
+The script clears flash if the free space is insufficient. The script will also upgrade the switch if needed with an interactive dialog.
+The script solves the problem of the buffer in a serial console becoming full and losing characters. This by adapting the speed according to the serialization on the serial port.
+You must determine the vlan before starting the script! The script will allocate and reserve a free IP address for you.
+Can be used on all of the models of switches that we use in our environment.
+Afterwards, you have a switch that is upgraded, configured and ready to use. It has vlan 53 and management vlan (40-46). The others you must add and name correctly and add to any KBN trunk.
+It is posted as a "network device" in ISE and IP address is allocated in IPAM. Before that happens, the switch's name and IP address are verified so that it is not already in use.
+In order to work, the script must make certain assumptions. One is that all classic access ports are precisely access ports. This means that, for example, on a 24-port switch, all RJ45 ports are access ports and the other SFP ports are trunks.
+The name of the device is entered into DNS for easy access.
+Everything in the CLI is logged to the file "My Documents"\SecureCRT\Logs\Provisioning_YYMMDD.log
 ### 3
-Lägger till en switch i Solarwinds och Catalyst Center. Man behöver bara lägga in den på en karta.
-Tar en del tid utan dialog om allt fungerar.
+Adds a switch to Solarwinds and Catalyst Center. You just need to put it on a map.
+Takes some time without dialogue if everything works.
 ### 4
-Ta bort en switch ur Solarwinds, ISE och Catalyst Center
+Remove a switch from Solarwinds, ISE and Catalyst Center
 ### 5
-Döper om en enhet. Sker via ssh mot enheten men även ISE och Catalyst Center. Solarwinds gör en rediscovery var 30:e minut, så den behöver inte synkas manuellt.
+Renames a device. Happens via ssh to the device but also ISE and Catalyst Center. Solarwinds does a rediscovery every 30 minutes, so it doesn't need to be synced manually.
 ### 7
-Kommer snart
+Coming soon
 ### 8
-Lägger till en bredbandsenhet i ISE som network device
+Adds a broadband device to ISE as a network device
 ### 9
-Manuell uppgradering och schemalagd omstart av switch via SSH
+Manual upgrade and scheduled reboot of switch via SSH
 ### 10
-Rensa en valfri port och göra till en lokal trunk
+Clear any port and make it a local trunk
 ### 11
-Rensa en valfri port och göra till en ISE accessport
+Clear any port and make it an ISE access port
 ### 12
-Rensa en valfri port och göra till en trunk mot KBN
+Clear any port and make a trunk to KBN
 ### 13
-Rensa en valfri port och göra till en extern accessport
+Clear any port and make it an external access port
 ### 14
-Göra ett ISE undantag för vlan på en ISE accessport
+Make an ISE exception for vlan on an ISE access port
 ### 15
-Default av en port och markera som ledig
+Default of a port and mark as free
 ### 20
-"MABa" en enhet eller kommaseparerad lista av enheter
+"MAB" an entity or comma separated list of entities
 ### 21
-Skapa en ny enhet utan att denna varit ansluten innan
+Create a new device without it being connected before
 ### 30
-Visa detaljer för endpoint från macadress
+View endpoint details from macaddress
 ### 31
-Visa "auth sess" för alla accessportar
+Show "auth sess" for all access ports
 ### 32
-Visa "last input" för alla accessportar
+Display "last input" for all access ports
 ### 40
-Ansluter alla serieportar med 9600 baud
+Connects all serial ports with 9600 baud
 ### 41
-Ansluter alla serieportar med 115200 baud
+Connects all serial ports with 115200 baud
 ### 42
-Anslut en SSH session
+Connect an SSH session
 ### 43
-Spara aktiv session till rooten av Session Manager
+Save active session to root of Session Manager
 ### 50
-En funktion vi kallar quickfix, läser en fil med adresser och en med kommandon som körs på varje enhet angiven i listan med adresser.
-Första dialogen frågar om en fil med ipadresser, en per rad. Andra dialogen tar en lista med kommandon, en per rad. Listan med kommandon är precis de du själv skulle skriva inklusive "config terminal" och "write memory"
-Viss verifiering sker, som stoppar fortsatt exekvering om ett kommando inte skulle fungera.
+A function we call quickfix, reads a file of addresses and one of commands to run on each device specified in the list of addresses.
+The first dialog asks for a file with IP addresses, one per line. The second dialog takes a list of commands, one per line. The list of commands is exactly what you would type yourself including "config terminal" and "write memory"
+Some verification takes place, which stops further execution if a command should not work.
 ### 60
-Skapa ny CSR med privat nyckel
-Syns enbart för utvecklare
+Create new CSR with private key
+Only visible to developers
 ### 61
-Skapa PFX från befintligt certifikat
-Syns enbart för utvecklare
+Create PFX from existing certificate
+Only visible to developers
 ### 95
-Backup av Passbolts delade resurser
+Backup of Passbolt's shared resources
 ### 96
-Tar fram id som används av 20 ovan.
-Syns enbart för utvecklare
+Retrieves id used by 20 above.
+Only visible to developers
 ### 97
-Används för test
-Syns enbart för utvecklare
+Used for testing
+Only visible to developers
 ### 98
-Öppnar ett browserfönster till dokumentationen av scriptet
-
+Opens a browser window to the documentation of the script
