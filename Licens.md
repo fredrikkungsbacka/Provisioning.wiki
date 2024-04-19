@@ -1,3 +1,3 @@
-Kungsbacka municipality owns the copyright to the script and its function.
-The script and its components are subject to confidentiality and may not be distributed to anyone other than authorized personnel for its express purpose.
+Kungsbacka municipality owns the copyright to the script and its function.  
+The script and its components are subject to confidentiality and may not be distributed to anyone other than authorized personnel for its express purpose.  
 It contains configurations that in this context could pose a danger to the municipality if these become accessible to unauthorized persons and also passwords and keys that would pose a particular danger to the municipality's operations.
