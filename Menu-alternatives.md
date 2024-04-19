@@ -1,16 +1,16 @@
 ### 1
 This option creates a session to the serial port automatically with a supported USB serial adapter. Only supported devices are accepted here. Asks if you want to do a factory default on the switch. Removes configuration and vlan database. Will not automatically reboot the switch.
 ### 2
-This option creates a session to the serial port automatically with a supported USB serial adapter.
-Used to provision new or old switches completely devoid of previous configuration (see 1).
+This option creates a session to the serial port automatically with a supported USB serial adapter.  
+Used to provision new or old switches completely devoid of previous configuration (see 1).  
 The script clears flash if the free space is insufficient. The script will also upgrade the switch if needed with an interactive dialog.
-The script solves the problem of the buffer in a serial console becoming full and losing characters. This by adapting the speed according to the serialization on the serial port.
+The script solves the problem of the buffer in a serial console becoming full and losing characters. This by adapting the speed according to the serialization on the serial port.  
 You must determine the vlan before starting the script! The script will allocate and reserve a free IP address for you.
-Can be used on all of the models of switches that we use in our environment.
-Afterwards, you have a switch that is upgraded, configured and ready to use. It has vlan 53 and management vlan (40-46). The others you must add and name correctly and add to any KBN trunk.
-It is posted as a "network device" in ISE and IP address is allocated in IPAM. Before that happens, the switch's name and IP address are verified so that it is not already in use.
-In order to work, the script must make certain assumptions. One is that all classic access ports are precisely access ports. This means that, for example, on a 24-port switch, all RJ45 ports are access ports and the other SFP ports are trunks.
-The name of the device is entered into DNS for easy access.
+Can be used on all of the models of switches that we use in our environment.  
+Afterwards, you have a switch that is upgraded, configured and ready to use. It has vlan 53 and management vlan (40-46). The others you must add and name correctly and add to any KBN trunk.  
+It is posted as a "network device" in ISE and IP address is allocated in IPAM. Before that happens, the switch's name and IP address are verified so that it is not already in use.  
+In order to work, the script must make certain assumptions. One is that all classic access ports are precisely access ports. This means that, for example, on a 24-port switch, all RJ45 ports are access ports and the other SFP ports are trunks.  
+The name of the device is entered into DNS for easy access.  
 Everything in the CLI is logged to the file "My Documents"\SecureCRT\Logs\Provisioning_YYMMDD.log
 ### 3
 Adds a switch to Solarwinds and Catalyst Center. You just need to put it on a map.
