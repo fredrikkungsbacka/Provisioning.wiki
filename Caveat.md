@@ -1,0 +1,1 @@
+1. When updating the password of your ISE or AD account, remember to update it in Passbolt as well.
