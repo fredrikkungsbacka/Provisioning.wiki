@@ -1,3 +1,3 @@
-Kungsbacka kommun äger upphovsrätten till scriptet och dess funktion.  
-Skriptet och dess komponenter omfattas av sekretess och får inte distribueras till andra än behörig personal för dess uttryckliga syfte.  
-Det innehåller konfigurationer som i det här sammanhanget kan innebära fara för kommunen om dessa blir tillgängliga för obehöriga och även lösenord och nycklar som skulle innebära synnerligen fara för kommunens verksamheter.
+Kungsbacka municipality owns the copyright to the script and its function.
+The script and its components are subject to confidentiality and may not be distributed to anyone other than authorized personnel for its express purpose.
+It contains configurations that in this context could pose a danger to the municipality if these become accessible to unauthorized persons and also passwords and keys that would pose a particular danger to the municipality's operations.
