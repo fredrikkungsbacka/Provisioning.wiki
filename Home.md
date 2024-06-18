@@ -28,8 +28,8 @@ The missing modules are installed by the script, as well as downloading the loca
 All credentials and keys are obtained from Passbolt through its API. This means that nothing sensitive is stored on any disk.  
 
 ### Execution
-The script is run from SecureCRT in its Script menu, and then you use the menu. In the menu you enter the choice you are interested in, or to connect to a switch its IP or hostname.  
-The script can also be run from the "Button Bar", where you enter the menu selection you want to automatically start under "Arguments".  
+The script is run from SecureCRT in its Script menu, and then you use the menu. In the menu you enter the choice you are interested in. 
+The script can also be run from the "Button Bar" and directly start a choice ny enterering the menu selection you want to automatically start under "Arguments".  
 
 ### Documentation
 In the code there are references for regex to rexexr.com with examples. Other documentation can be found in the code.  
