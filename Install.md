@@ -4,7 +4,7 @@
 Choose configuration directory "Mina Dokument\SecureCRT\config"
 2. Install Python 3.11 64-bit  
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/[python.cmd](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/python.cmd?csf=1&web=1&e=stASfH)?csf=1&web=1&e=stASfH)  
-3. Connect a approved USB adapter
+3. Connect an approved USB adapter
 4. Test the script by using menu item 1, you do not need to connect to a switch
 
 ## Passbolt
