@@ -5,7 +5,7 @@ Simplify by grouping together common functions.
 Remove uncertainty by eliminating error messages that normally occur with features that are not supported on all models.
 
 ### The script
-The script is made in Python to be used with SecureCRT.
+The script is written in Python to be used with SecureCRT.
 
 The script is developed with the goal…  
 • ...that the script can be freely distributed outside the municipality, via for example Github (Only with selected parts)  
