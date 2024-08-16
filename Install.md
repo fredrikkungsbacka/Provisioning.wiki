@@ -1,11 +1,11 @@
 ## Instruktion
 1. Install SecureCRT 9.5 64-bit  
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/scrt-x64-bsafe.9.5.0.3241.exe?csf=1&web=1&e=oadol8)  
-Välj konfigurations bibliotek "Mina Dokument\SecureCRT\config"
+Choose configuration directory "Mina Dokument\SecureCRT\config"
 2. Install Python 3.11 64-bit  
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/[python.cmd](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/python.cmd?csf=1&web=1&e=stASfH)?csf=1&web=1&e=stASfH)  
-3. Anslut en godkänd USB-adapter
-4. Testa scriptet med menyalternativ 1, en switch behöver inte vara ansluten
+3. Connect a approved USB adapter
+4. Test the script by using menu item 1, you do not need to connect to a switch
 
 ## Passbolt
 1. Logga in i https://passbolt.kba.local
