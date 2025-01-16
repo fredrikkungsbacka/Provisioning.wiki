@@ -19,6 +19,8 @@ Takes some time without dialogue if everything works.
 Remove a switch from Solarwinds, ISE and Catalyst Center
 ### 5
 Renames a device. Happens via ssh to the device but also ISE and Catalyst Center. Solarwinds does a rediscovery every 30 minutes, so it doesn't need to be synced manually.
+### 6
+Checks all unmanaged nodes with ping, and those responding will be set as managed again.  
 ### 7
 Coming soon
 ### 8
