@@ -16,7 +16,7 @@ Everything in the CLI is logged to the file "My Documents"\SecureCRT\Logs\Provis
 Adds a switch to Solarwinds and Catalyst Center. You just need to put it on a map.
 Takes some time without dialogue if everything works.
 ### 4
-Remove a switch from Solarwinds, ISE and Catalyst Center
+Remove a switch from Solarwinds, ISE, Catalyst Center and DNS
 ### 5
 Renames a device. Happens via ssh to the device but also ISE and Catalyst Center. Solarwinds does a rediscovery every 30 minutes, so it doesn't need to be synced manually.
 ### 6
