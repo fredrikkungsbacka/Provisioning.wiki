@@ -13,7 +13,7 @@ The script is developed with the goal…
 • ...that it should work with Windows, but be able to scale to other OSes in the long term (fully fulfilled)  
 • ...that current "best-practice" regarding coding in Python must be followed (hopefully so...)  
 • ...that the documentation must be clear and descriptive for others who might read the code  
-* ...that the use of global variables must be kept to a minimum
+* ...that the use of global variables must be kept to a minimum  
 
 The script uses the API to integrate with various support systems.
 Verification of files and input of data via the dialogs takes place, as well as verification of the physical properties of the respective switch model.  
