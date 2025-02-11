@@ -2,13 +2,15 @@
 1. Install SecureCRT 64-bit as an administrator  
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/scrt-x64-bsafe.9.6.1.3491.exe?csf=1&web=1&e=oadol8)  
 Choose configuration directory "Mina Dokument\SecureCRT\config"
-2. Install Python as an administrator  
+2. Add this to the file SSH2.ini:
+D:"Automatically Accept Host Keys"=00000001  
+3. Install Python as an administrator  
 [Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/[python.cmd](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/python.cmd?csf=1&web=1&e=stASfH)?csf=1&web=1&e=stASfH)  
 Choose "Add python.exe to PATH"  
 Then "Customize installation"  
 Then next and choose "Install Python 3.11 for all users"  
-3. Connect an approved USB adapter
-4. Test the script by using menu item 1, you do not need to connect to a switch
+4. Connect an approved USB adapter
+5. Test the script by using menu item 1, you do not need to connect to a switch
 
 ## Passbolt
 1. Logga in i https://passbolt.kba.local
