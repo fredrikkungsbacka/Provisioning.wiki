@@ -34,5 +34,5 @@ The script is run from SecureCRT in its Script menu, and then you use the menu. 
 The script can also be run from the "Button Bar" and directly start a option by enterering the option as a "Arguments".  
 
 ### Documentation
-In the code there are references for regex to rexexr.com with examples. Other documentation can be found in the code.  
-The code is verified with Pylint and gives 10 out of 10 points! The code is verified with Mypy without remark!
+In the code there are references for regex to regexr.com with examples. Other documentation can be found in the code.  
+The code is verified with Pylint and gives 10 out of 10 points, and is verified with Mypy without remark.
