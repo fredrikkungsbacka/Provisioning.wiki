@@ -13,14 +13,14 @@ Then next and choose "Install Python 3.11 for all users"
 5. Test the script by using menu item 1, you do not need to connect to a switch
 
 ## Passbolt
-1. Logga in i Passbolt
-2. Välj "Profil" i menyn under ditt namn uppe till höger
-3. Välj "Nyckelinspektör"
-4. Välj "Privat"
-5. Spara filen under "Mina Dokument\SecureCRT\Provisioning"
+1. Log in to Passbolt
+2. Choose "Profil" in the menu under your name on the right
+3. Choose "Nyckelinspektör"
+4. Choose "Privat"
+5. Save the file to "Mina Dokument\SecureCRT\Provisioning"
 
 Viktigt:
-När lösenordet bytes, måste den privata nyckeln laddas ned på nytt
+When a password is changed, the private key needs to be downloaded again.
 
 
 ## Drivrutiner
