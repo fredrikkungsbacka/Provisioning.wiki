@@ -1,6 +1,6 @@
 - You must use OneDrive to sync the Network Group's files locally
 - You must have followed the instructions under "Install"
-- Execute the script from SecureCRT version 9.5
+- Execute the script from SecureCRT version 9.6
 - Python 3.11
 - Install 64-bit version of both SecureCRT and Python!
 - Operating system must be Windows
