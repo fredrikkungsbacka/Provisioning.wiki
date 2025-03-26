@@ -1,11 +1,11 @@
 ## Instruktion
 1. Install latest SecureCRT 64-bit as an administrator  
-From "Programvara\SecureCRT"  
+From "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT"  
 Choose configuration directory "Mina Dokument\SecureCRT\config"
 2. Add this to or edit in the file config/SSH2.ini:  
 D:"Automatically Accept Host Keys"=00000001  
 3. Install Python 3.11 as an administrator  
-From "Programvara\SecureCRT"  
+From "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT"  
 Choose "Add python.exe to PATH"  
 Then "Customize installation"  
 Then next and choose "Install Python 3.11 for all users"  
@@ -26,15 +26,15 @@ När lösenordet bytes, måste den privata nyckeln laddas ned på nytt
 ## Drivrutiner
 Vid behov finns specifika drivrutiner för vissa USB-adaptrar:
 ### Cisco
-From "Programvara\SecureCRT\Cisco"  
+From "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\Cisco"  
 ### Aten
-From "Programvara\SecureCRT\Aten"  
+From "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\Aten"  
 ### Prolific
-From "Programvara\SecureCRT\Prolific"  
+From "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\Prolific"  
 ### FTDI
-From "Programvara\SecureCRT\FTDI"  
+From "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\FTDI"  
 ### SiLabs
-From "Programvara\SecureCRT\SiLabs"  
+From "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\SiLabs"  
 Go to::
 "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\SILabs\CP210x_Universal_Windows_Driver"  
 Right click on the file silabser.inf, and select Install.
