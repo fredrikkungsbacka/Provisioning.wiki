@@ -34,7 +34,6 @@ From "Programvara\SecureCRT\Prolific"
 ### FTDI
 From "Programvara\SecureCRT\FTDI"  
 ### SiLabs
-From "Programvara\SecureCRT\SiLabs"  
 Go to::
 "Programvara\SecureCRT\SILabs\CP210x_Universal_Windows_Driver"  
 Right click on the file silabser.inf, and select Install.
