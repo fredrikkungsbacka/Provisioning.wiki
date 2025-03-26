@@ -13,7 +13,7 @@ Then next and choose "Install Python 3.11 for all users"
 5. Test the script by using menu item 1, you do not need to connect to a switch
 
 ## Passbolt
-1. Logga in i https://passbolt.kba.local
+1. Logga in i Passbolt
 2. Välj "Profil" i menyn under ditt namn uppe till höger
 3. Välj "Nyckelinspektör"
 4. Välj "Privat"
