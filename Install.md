@@ -5,7 +5,7 @@ Choose configuration directory "Mina Dokument\SecureCRT\config"
 2. Add this to or edit in the file config/SSH2.ini:  
 D:"Automatically Accept Host Keys"=00000001  
 3. Install Python 3.11 as an administrator  
-From "Programvara\SecureCRT"  
+From "Programvara\SecureCRT\python.cmd"  
 Choose "Add python.exe to PATH"  
 Then "Customize installation"  
 Then next and choose "Install Python 3.11 for all users"  
