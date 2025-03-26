@@ -26,20 +26,21 @@ När lösenordet bytes, måste den privata nyckeln laddas ned på nytt
 ## Drivrutiner
 Vid behov finns specifika drivrutiner för vissa USB-adaptrar:
 ### Cisco
-[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/Cisco/setup(x64).exe?csf=1&web=1&e=Pf9Rcj)  
+From "Programvara\SecureCRT\Cisco"  
 ### Aten
-[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/Aten/UC232A_Windows_Setup.exe?csf=1&web=1&e=mi6h6K)  
+From "Programvara\SecureCRT\Aten"  
 ### Prolific
-[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/Prolific/PL23XX-M_LogoDriver_Setup_v301_20211221.exe?csf=1&web=1&e=12JrH2)  
+From "Programvara\SecureCRT\Prolific"  
 ### FTDI
-[Link](https://kungsbackakommun.sharepoint.com/:u:/r/sites/sedigitaltcenter/Delade%20dokument/General/07%20-%20Grupper/N%C3%A4tverk/Programvara/SecureCRT/FTDI/CDM212364_Setup.exe?csf=1&web=1&e=jhA68d)  
+From "Programvara\SecureCRT\FTDI"  
 ### SiLabs
-Gå till:
+From "Programvara\SecureCRT\SiLabs"  
+Go to::
 "C:\Users\user\Kungsbacka kommun\SE Digitalt center - Nätverk\Programvara\SecureCRT\SILabs\CP210x_Universal_Windows_Driver"  
-Högerklicka på filen silabser.inf, välj Install.
+Right click on the file silabser.inf, and select Install.
 
 ## Optioner
-För Syntax Highlight finns ett annat projekt på Github som nås via:  
+For syntax highlight there is a project on Github at:  
 [https://github.com/fredrikkungsbacka/keywords](https://github.com/fredrikkungsbacka/keywords)  
-Spara filen Cisco.ini i "Mina Dokument\SecureCRT\config\Keywords"  
-Välj sedan denna i inställningarna för default eller utvald session.
+Save the file Cisco.ini in "Mina Dokument\SecureCRT\config\Keywords"  
+Then select "Cisco" in the settings for default or select sessions.
