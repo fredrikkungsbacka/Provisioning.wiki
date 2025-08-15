@@ -12,8 +12,6 @@ From "Programvara\SecureCRT\python.cmd"
 Choose "Add python.exe to PATH"  
 Then "Customize installation"  
 Then next and choose "Install Python 3.12 for all users"  
-6. Connect an approved USB adapter
-7. Test the script by using menu item 1, you do not need to connect to a switch
 
 ## Passbolt
 1. Log in to Passbolt
