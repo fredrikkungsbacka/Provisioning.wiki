@@ -4,7 +4,7 @@ From "Programvara\SecureCRT"
 Choose configuration directory "Mina Dokument\SecureCRT\config"
 2. Add this to or edit in the file config/SSH2.ini:  
 D:"Automatically Accept Host Keys"=00000001  
-3. Enable Personal data folder:
+3. Enable Personal data folder:  
 Options --> Global Options --> General --> Configuration Paths
 4. Enable Configuration Password under Tools
 5. Install Python 3.11 as an administrator  
