@@ -4,13 +4,16 @@ From "Programvara\SecureCRT"
 Choose configuration directory "Mina Dokument\SecureCRT\config"
 2. Add this to or edit in the file config/SSH2.ini:  
 D:"Automatically Accept Host Keys"=00000001  
-3. Install Python 3.11 as an administrator  
+3. Enable Personal data folder:
+Options --> Global Options --> General --> Configuration Paths
+4. Enable Configuration Password under Tools
+5. Install Python 3.11 as an administrator  
 From "Programvara\SecureCRT\python.cmd"  
 Choose "Add python.exe to PATH"  
 Then "Customize installation"  
 Then next and choose "Install Python 3.11 for all users"  
-4. Connect an approved USB adapter
-5. Test the script by using menu item 1, you do not need to connect to a switch
+6. Connect an approved USB adapter
+7. Test the script by using menu item 1, you do not need to connect to a switch
 
 ## Passbolt
 1. Log in to Passbolt
