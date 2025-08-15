@@ -6,7 +6,7 @@ Choose configuration directory "Mina Dokument\SecureCRT\config"
 D:"Automatically Accept Host Keys"=00000001  
 3. Enable Personal data folder:  
 Options --> Global Options --> General --> Configuration Paths
-4. Enable Configuration Password under Tools
+4. Enable Configuration Passphrase under Tools
 5. Install Python 3.11 as an administrator  
 From "Programvara\SecureCRT\python.cmd"  
 Choose "Add python.exe to PATH"  
