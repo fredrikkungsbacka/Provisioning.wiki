@@ -9,9 +9,7 @@ Options --> Global Options --> General --> Configuration Paths
 4. Enable Configuration Passphrase under Tools
 5. Install Python 3.12 as an administrator  
 From "Programvara\SecureCRT\python.cmd"  
-Choose "Add python.exe to PATH"  
-Then "Customize installation"  
-Then next and choose "Install Python 3.12 for all users"  
+
 
 ## Passbolt
 1. Log in to Passbolt
