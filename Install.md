@@ -1,5 +1,5 @@
 ## Instruktion
-1. Install latest SecureCRT 64-bit as an administrator  
+1. Install latest SecureCRT 64-bit as an administrator and for "All Profiles"  
 From "Programvara\SecureCRT"  
 Choose configuration directory "Mina Dokument\SecureCRT\config"
 2. Add this to or edit in the file config/SSH2.ini:  
