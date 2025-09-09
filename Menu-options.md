@@ -61,9 +61,8 @@ Save active session to root of Session Manager
 A function we call quickfix, reads a file of addresses and one of commands to run on each device specified in the list of addresses.
 The first dialog asks for a file with IP addresses, one per line. The second dialog takes a list of commands, one per line. The list of commands is exactly what you would type yourself including "config terminal" and "write memory"
 Some verification takes place, which stops further execution if a command should not work.
-### 98
+### 99
 Opens a browser window to the documentation of the script
-
 ### 100
 Used for testing
 Only visible to developers
