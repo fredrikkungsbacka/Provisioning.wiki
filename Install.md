@@ -1,4 +1,7 @@
-## Instruktion
+## Teams
+1. Sync the Network team's folder from Teams
+
+## SecureCRT
 1. Install latest SecureCRT 64-bit as an administrator and for "All Profiles"  
 From "Programvara\SecureCRT"  
 Choose configuration directory "Mina Dokument\SecureCRT\config"
