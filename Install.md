@@ -20,7 +20,7 @@ From "Programvara\SecureCRT\python.cmd"
 3. Choose "Nyckelinspektör"
 4. Choose "Privat"
 5. Save the file to "Mina Dokument\SecureCRT\Provisioning"
-6. Create the four password objects under "Min Arbetsyta --> Privat"
+6. Create the four password objects in "Min Arbetsyta --> Privat"
 
 Viktigt:
 When a password is changed, the private key needs to be downloaded again.
