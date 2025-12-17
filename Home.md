@@ -8,13 +8,13 @@ Remove uncertainty by eliminating error messages that normally occur with featur
 The script is written in Python to be used with SecureCRT.
 
 The script is developed with the goal…  
-• ...that the script can be freely distributed outside the municipality, via for example Github (Only with selected parts)  
-• ...that no settings or configuration specific to Kungsbacka are exposed in the script (Fully fulfilled)  
-• ...that it should work with Windows, but be able to scale to other OSes in the long term (fully fulfilled)  
-• ...that current "best-practice" regarding coding in Python must be followed (hopefully so...)  
-• ...that the documentation must be clear and descriptive for others who might read the code  
-• ...that the use of global variables must be kept to a minimum  
-• ...that all functions should stand for it self to be used else where  
+- ...that the script can be freely distributed outside the municipality, via for example Github (Only with selected parts)  
+- ...that no settings or configuration specific to Kungsbacka are exposed in the script (Fully fulfilled)  
+- ...that it should work with Windows, but be able to scale to other OSes in the long term (fully fulfilled)  
+- ...that current "best-practice" regarding coding in Python must be followed (hopefully so...)  
+- ...that the documentation must be clear and descriptive for others who might read the code  
+- ...that the use of global variables must be kept to a minimum  
+- ...that all functions should stand for it self to be used else where  
 - ...avoid Pythonic code as it makes the code harder to read
 
 The script uses the API to integrate with various support systems.
