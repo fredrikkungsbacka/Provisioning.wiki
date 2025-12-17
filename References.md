@@ -18,8 +18,6 @@ https://pypi.org/project/pip-system-certs/
 https://developer.cisco.com/docs/identity-services-engine/3.0/#!using-api-calls-for-session-management/session-counter-api-calls
 - Module: passlib  
 https://pypi.org/project/passlib/
-- Module: backports.pbkdf2  
-https://pypi.org/project/backports.pbkdf2/
 - Module: pypsrp  
 https://pypi.org/project/pypsrp/  
 https://github.com/jborean93/pypsrp
