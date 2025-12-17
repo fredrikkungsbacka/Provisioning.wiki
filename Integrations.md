@@ -6,4 +6,4 @@ Microsoft Powershell
 Solarwinds IPAM  
 Solarwinds NCM  
 Cisco Firepower Management Center  
-Passbolt  
+Passbolt API v4 and v5  
