@@ -1,12 +1,16 @@
 # Overview
-
 This project provides an interactive and standardized process for deploying both new and existing network switches.
 The goal is to automate common installation and configuration tasks while handling most standard scenarios and edge cases automatically. This reduces manual work, minimizes dependencies on individual knowledge, and simplifies operations by consolidating frequently used functionality.
 The script also reduces uncertainty by automatically handling model-specific differences and suppressing errors caused by unsupported features on certain switch models.
-The script is written in Python and is intended to be executed through SecureCRT.
+
+All credentials and cryptographic keys are retrieved from Passbolt through its API. No sensitive information is stored locally on disk.
+
+The script integrates with several supporting systems through their APIs.
+It validates user input, configuration files, and the physical characteristics of supported switch models. Some functionality relies on SecureCRT-specific integrations, making SecureCRT a required dependency.
+JSON files are used to store settings, network information, and supported switch model definitions. This allows changes to be made without modifying the source code.
+Asset information is retrieved from an exported Excel file generated from the asset management system.
 
 # Design principles
-
 Development has followed the following principles:
 
 - Selected parts of the script can be freely distributed outside the municipality through platforms such as GitHub.
@@ -18,21 +22,16 @@ Development has followed the following principles:
 - Functions should be self-contained and reusable whenever possible.
 - Avoid overly complex or obscure Python idioms that reduce readability.
 
-The script integrates with several supporting systems through their APIs.
-It validates user input, configuration files, and the physical characteristics of supported switch models. Some functionality relies on SecureCRT-specific integrations, making SecureCRT a required dependency.
-JSON files are used to store settings, network information, and supported switch model definitions. This allows changes to be made without modifying the source code.
-Asset information is retrieved from an exported Excel file generated from the asset management system.
+# Requirements
+The script is written in Python and is intended to be executed through SecureCRT.
 
-The script is stored in the Network Team's file repository under the `Scripts` directory. When executed through SecureCRT, a menu is displayed. After completing an operation, the user is returned to the main menu.
-Python dependencies are checked and updated once per month to minimize startup time. Missing modules are installed automatically when required. The script can also download locally stored key files if they are missing.
-All credentials and cryptographic keys are retrieved from Passbolt through its API. No sensitive information is stored locally on disk.
 
 # Usage
+Python dependencies are checked and updated once per month to minimize startup time. Missing modules are installed automatically when required. The script can also download locally stored key files if they are missing.
 
 The script is started from SecureCRT's **Script** menu. Once launched, the user selects the desired option from the interactive menu.
 The script can also be executed from SecureCRT's **Button Bar**. In this mode, a specific function can be started directly by passing the corresponding option as an argument.
 
 # Documentation
-
 The source code contains references to [regexr.com](https://regexr.com/) for regular expression examples and testing. Additional documentation is included throughout the codebase.
 Code quality is verified using both Pylint and Mypy. The project currently achieves a Pylint score of 10/10 and passes Mypy type checking without issues.
