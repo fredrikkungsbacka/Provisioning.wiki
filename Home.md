@@ -1,39 +1,38 @@
-### Purpose
-To install new and old switches with an interactive and standardized process.
-The script should automatically handle all normal circumstances and solve peculiarities that otherwise have to be handled separately, as well as reduce personal dependencies on specific tasks.
-Simplify by grouping together common functions.
-Remove uncertainty by eliminating error messages that normally occur with features that are not supported on all models.
+# Overview
 
-### The script
-The script is written in Python to be used with SecureCRT.
+This project provides an interactive and standardized process for deploying both new and existing network switches.
+The goal is to automate common installation and configuration tasks while handling most standard scenarios and edge cases automatically. This reduces manual work, minimizes dependencies on individual knowledge, and simplifies operations by consolidating frequently used functionality.
+The script also reduces uncertainty by automatically handling model-specific differences and suppressing errors caused by unsupported features on certain switch models.
+The script is written in Python and is intended to be executed through SecureCRT.
 
-The script is developed with the goal:  
-- The script can be freely distributed outside the municipality, via for example Github (Only with selected parts)  
-- No settings or configuration specific to Kungsbacka are exposed in the script (Fully fulfilled)  
-- It should work with Windows, but be able to scale to other OSes in the long term (fully fulfilled)  
-- Current "best-practice" regarding coding in Python must be followed (hopefully so...)  
-- The documentation must be clear and descriptive for others who might read the code  
-- The use of global variables must be kept to a minimum  
-- All functions should stand for it self to be used else where  
-- Avoid Pythonic code as it makes the code harder to read
+# Design principles
 
-The script uses the API to integrate with various support systems.
-Verification of files and input of data via the dialogs takes place, as well as verification of the physical properties of the respective switch model.  
-There is an integration via SecureCRT so some functions in the script are unique for this, the script will not work without this application.  
-JSON files are used for settings and information about networks and supported switch models. This is to create a dynamic in which changes can take place without the source code having to change.  
-Information is retrieved from the property register in the form of an export to Excel.  
+Development has followed the following principles:
 
-The script can be found in Network's Team files under the Scripts directory. When the script is executed via SecureCRT a menu will appear. You always return to this menu when an option has been completed.  
+- Selected parts of the script can be freely distributed outside the municipality through platforms such as GitHub.
+- No Kungsbacka-specific settings or configuration data are exposed in the code.
+- The script runs on Windows and is designed to support additional operating systems in the future.
+- Current Python coding best practices should be followed.
+- Documentation should be clear and descriptive.
+- Use of global variables should be kept to a minimum.
+- Functions should be self-contained and reusable whenever possible.
+- Avoid overly complex or obscure Python idioms that reduce readability.
 
-Modules used by Python are updated once a month. The reason for this is that it takes a while, and I want to avoid that every time the script runs.
-The missing modules are installed by the script, as well as downloading the locally stored key file if necessary.  
+The script integrates with several supporting systems through their APIs.
+It validates user input, configuration files, and the physical characteristics of supported switch models. Some functionality relies on SecureCRT-specific integrations, making SecureCRT a required dependency.
+JSON files are used to store settings, network information, and supported switch model definitions. This allows changes to be made without modifying the source code.
+Asset information is retrieved from an exported Excel file generated from the asset management system.
 
-All credentials and keys are obtained from Passbolt through its API. This means that nothing sensitive is stored on any disk.  
+The script is stored in the Network Team's file repository under the `Scripts` directory. When executed through SecureCRT, a menu is displayed. After completing an operation, the user is returned to the main menu.
+Python dependencies are checked and updated once per month to minimize startup time. Missing modules are installed automatically when required. The script can also download locally stored key files if they are missing.
+All credentials and cryptographic keys are retrieved from Passbolt through its API. No sensitive information is stored locally on disk.
 
-### Execution
-The script is run from SecureCRT in its Script menu, and then you use the menu. In the menu you enter the option you are interested in. 
-The script can also be run from the "Button Bar" and directly start a option by enterering the option as a "Arguments".  
+# Usage
 
-### Documentation
-In the code there are references for regex to regexr.com with examples. Other documentation can be found in the code.  
-The code is verified with Pylint and gives 10 out of 10 points, and is verified with Mypy without remark.
+The script is started from SecureCRT's **Script** menu. Once launched, the user selects the desired option from the interactive menu.
+The script can also be executed from SecureCRT's **Button Bar**. In this mode, a specific function can be started directly by passing the corresponding option as an argument.
+
+# Documentation
+
+The source code contains references to [regexr.com](https://regexr.com/) for regular expression examples and testing. Additional documentation is included throughout the codebase.
+Code quality is verified using both Pylint and Mypy. The project currently achieves a Pylint score of 10/10 and passes Mypy type checking without issues.
