@@ -1,13 +1,13 @@
 # Overview
 This project provides an interactive and standardized process for deploying both new and existing network switches.
-The goal is to automate common installation and configuration tasks while handling most standard scenarios and edge cases automatically. This reduces manual work, minimizes dependencies on individual knowledge, and simplifies operations by consolidating frequently used functionality.
+The goal is to automate common installation and configuration tasks while handling most standard scenarios and edge cases automatically. This reduces manual work, minimizes dependencies on individual knowledge, and simplifies operations by consolidating frequently used functionality.  
 The script also reduces uncertainty by automatically handling model-specific differences and suppressing errors caused by unsupported features on certain switch models.
 
 All credentials and cryptographic keys are retrieved from Passbolt through its API. No sensitive information is stored locally on disk.
 
-The script integrates with several supporting systems through their APIs.
-It validates user input, configuration files, and the physical characteristics of supported switch models. Some functionality relies on SecureCRT-specific integrations, making SecureCRT a required dependency.
-JSON files are used to store settings, network information, and supported switch model definitions. This allows changes to be made without modifying the source code.
+The script integrates with several supporting systems through their APIs.  
+It validates user input, configuration files, and the physical characteristics of supported switch models. Some functionality relies on SecureCRT specific integrations, making SecureCRT a required dependency.  
+JSON files are used to store settings, network information, and supported switch model definitions. This allows changes to be made without modifying the source code.  
 Asset information is retrieved from an exported Excel file generated from the asset management system.
 
 # Design principles
