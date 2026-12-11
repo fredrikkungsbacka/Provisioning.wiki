@@ -58,4 +58,6 @@ https://openpyxl.readthedocs.io/
 https://docs.python.org/3/library/importlib.html  
 - Orion SDK  
 https://github.com/solarwinds/orionsdk-python
+- Bandit
+https://pypi.org/project/bandit/
 
