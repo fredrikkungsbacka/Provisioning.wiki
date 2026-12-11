@@ -34,4 +34,4 @@ The script can also be executed from SecureCRT's **Button Bar**. In this mode, a
 
 # Documentation
 The source code contains references to [regexr.com](https://regexr.com/) for regular expression examples and testing. Additional documentation is included throughout the codebase.
-Code quality is verified using both Pylint and Mypy. The project currently achieves a Pylint score of 10/10 and passes Mypy type checking without issues.
+Code quality is verified using both Pylint, Mypy and Bandit. The project currently achieves a Pylint score of 10/10 and passes Mypy type checking without issues.
