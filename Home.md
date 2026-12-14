@@ -86,4 +86,21 @@ Code quality is verified using:
 - Mypy - Type control
 - Bandit - Security analysis
 
-The project currently achieves a Pylint score of 10/10 and passes Mypy type checking without issues.
+## Code comments
+
+Comments are used to improve readability, maintainability and knowledge transfer between developers.
+
+The following principles apply:
+
+- Explain the reasoning behind an implementation when it is not immediately apparent from the code.
+- Document platform-specific limitations, compatibility requirements and workarounds.
+- Explain non-obvious timing values, thresholds and version dependencies.
+- Use comments to identify logical sections within larger functions and configuration workflows.
+- Avoid comments that merely repeat self-explanatory code.
+- Ensure that comments accurately reflect the current implementation.
+- Explain why static analysis warnings are intentionally suppressed.
+- Use NOTE, WORKAROUND, WARNING, TODO and FIXME where appropriate.
+- Avoid retaining commented-out code unless there is a documented reason for doing so.
+- Write comments in clear and concise English.
+
+Operational experience and technical design decisions that cannot easily be derived from the source code should be documented close to the relevant implementation.
