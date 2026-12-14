@@ -85,4 +85,5 @@ Code quality is verified using:
 - Pylint - Code quality
 - Mypy - Type control
 - Bandit - Security analysis
+
 The project currently achieves a Pylint score of 10/10 and passes Mypy type checking without issues.
