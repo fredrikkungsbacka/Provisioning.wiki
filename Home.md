@@ -22,6 +22,53 @@ Development has followed the following principles:
 - Functions should be self-contained and reusable whenever possible.
 - Avoid overly complex or obscure Python idioms that reduce readability.
 
+# Architectural considerations
+
+The script is designed to operate within the SecureCRT Python scripting environment. This introduces certain technical constraints that require intentional deviations from conventional Python application architecture and coding practices.
+
+## Single-file architecture
+
+The script is maintained as a single Python file due to limitations encountered when attempting to share SecureCRT-provided runtime objects and functionality across separate Python modules.
+
+To maintain readability and separation of concerns, functionality is logically organized through function naming conventions and dedicated functions for individual systems and operations.
+
+The single-file architecture also simplifies distribution, version management, and execution through SecureCRT.
+
+## Local imports
+
+Python modules are intentionally imported within functions where required.
+
+This approach provides the following benefits:
+
+- Reduced application startup time.
+- Deferred loading of dependencies.
+- Support for dynamic dependency verification and installation.
+- Explicit visibility of function-specific dependencies.
+- Improved portability and reuse of individual functions.
+
+This is an intentional deviation from conventional PEP 8 import placement recommendations.
+
+## SecureCRT terminal communication
+
+SecureCRT terminal communication requires careful handling of synchronization, output buffers, command execution and timing.
+
+Combinations of `Send()`, `WaitForString()`, `ReadString()` and `Sleep()` are intentional and have been developed and empirically validated over several years to accommodate differences between device models, operating system versions and connection types.
+
+Seemingly redundant wait operations or delays must not be removed without functional testing, as doing so may result in incomplete terminal output, synchronization issues or unexpected device behavior.
+
+## Development priorities
+
+Development and maintenance prioritize the following characteristics:
+
+1. Operational reliability.
+2. Predictable device behavior.
+3. Compatibility with supported network equipment.
+4. Maintainability and readability.
+5. Ease of distribution and execution.
+6. Compliance with Python coding conventions where technically appropriate.
+
+Deviations from conventional coding practices are accepted when justified by technical constraints or operational requirements.
+
 # Requirements
 The script is written in Python and is intended to be executed through SecureCRT.
 
