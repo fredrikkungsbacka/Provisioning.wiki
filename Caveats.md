@@ -1,2 +1,2 @@
 * When updating the password of your ISE or AD account, remember to update it in Passbolt as well.
-* When installing Python modules on a computer without local admin privileges, the path might need adding the directory for the current user: %HOMEPATH%\AppData\Roaming\Python\Python311\Scripts
+* When installing Python modules on a computer without local admin privileges, the path might need adding the directory for the current user: %HOMEPATH%\AppData\Roaming\Python\Python31x\Scripts
