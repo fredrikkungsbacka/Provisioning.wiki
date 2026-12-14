@@ -105,3 +105,32 @@ The following principles apply:
 - Write comments in clear and concise English.
 
 Operational experience and technical design decisions that cannot easily be derived from the source code should be documented close to the relevant implementation.
+
+## Docstrings
+
+All functions should include a docstring describing their purpose and expected behavior.
+
+The following principles apply:
+
+- Use clear and concise English.
+- Use imperative wording and terminate summary statements with a period.
+- Describe the purpose of the function rather than repeating its implementation.
+- Use single-line docstrings for straightforward functions.
+- Use multiline docstrings when additional information is required.
+- Document non-obvious arguments, return values and status codes.
+- Document prerequisites, global state dependencies and significant side effects.
+- Distinguish between initiating an operation and verifying its completion.
+- Explicitly document operations that modify external systems, handle sensitive information or perform destructive actions.
+- Ensure that docstrings accurately describe the current implementation.
+
+### Menu functions
+
+Menu functions use structured docstrings containing runtime metadata.
+
+The first five lines must contain the menu title and the space, ending, hidden and permission properties in their expected order.
+
+Additional documentation may be appended after the metadata without affecting menu discovery.
+
+### Module docstring
+
+The module docstring contains application identification and version information used at runtime. Its required fields and formatting must be preserved.
