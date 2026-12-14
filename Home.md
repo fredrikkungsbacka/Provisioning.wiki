@@ -80,6 +80,7 @@ The script is started from SecureCRT's **Script** menu. Once launched, the user 
 The script can also be executed from SecureCRT's **Button Bar**. In this mode, a specific function can be started directly by passing the corresponding option as an argument.
 
 # Documentation
+## Code validation
 The source code contains references to [regexr.com](https://regexr.com/) for regular expression examples and testing. Additional documentation is included throughout the codebase.
 Code quality is verified using:
 - Pylint - Code quality
