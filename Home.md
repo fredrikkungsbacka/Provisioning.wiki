@@ -134,3 +134,25 @@ Additional documentation may be appended after the metadata without affecting me
 ### Module docstring
 
 The module docstring contains application identification and version information used at runtime. Its required fields and formatting must be preserved.
+
+## Error handling
+
+Error handling is designed to provide predictable behavior and operational reliability.
+
+The following principles apply:
+
+- Handle expected operational failures through explicit return values.
+- Catch specific exceptions where meaningful recovery or error reporting is possible.
+- Do not silently suppress unexpected programming errors.
+- Use finally blocks or context managers to restore resources when operations fail.
+- Validate API response structures before accessing returned data.
+- Validate the outcome of an operation before reporting success.
+- Distinguish between failed operations and operations whose outcome could not be verified.
+- Apply appropriate timeouts to operations that may otherwise wait indefinitely.
+- Only retry operations when retrying is appropriate and safe.
+- Report partially completed operations and identify remaining manual actions.
+- Preserve existing files when writing replacement configuration data.
+- Avoid automatic rollback when the actual state of an external system is uncertain.
+- Prevent sensitive information from being exposed through error messages and logs.
+
+SecureCRT-specific terminal communication and timing workarounds must be preserved unless alternative implementations have been validated through practical testing.
