@@ -13,7 +13,7 @@ Options --> Global Options --> General --> Configuration Paths
 5. Install Python as an administrator  
 From "Programvara\SecureCRT\python.cmd"  
 
-## GnuPGP
+## GnuPG
 1. Install "Programvara\SecureCRT\gnupg-w32-2.5.25_20261209.exe
 
 ## Passbolt
