@@ -14,7 +14,7 @@ Options --> Global Options --> General --> Configuration Paths
 From "Programvara\SecureCRT\python.cmd"  
 
 ## GnuPG
-1. Install "Programvara\SecureCRT\gnupg-w32-2.5.25_20261209.exe
+1. Install "Programvara\SecureCRT\gnupg-w32-2.5.25_20261209.exe"
 
 ## Passbolt
 1. Log in to Passbolt
