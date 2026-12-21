@@ -10,9 +10,11 @@ D:"Automatically Accept Host Keys"=00000001
 3. Enable Personal data folder:  
 Options --> Global Options --> General --> Configuration Paths
 4. Enable Configuration Passphrase under Tools
-5. Install Python 3.12 as an administrator  
+5. Install Python as an administrator  
 From "Programvara\SecureCRT\python.cmd"  
 
+## GnuPGP
+1. Install "Programvara\SecureCRT\gnupg-w32-2.5.25_20261209.exe
 
 ## Passbolt
 1. Log in to Passbolt
@@ -22,7 +24,7 @@ From "Programvara\SecureCRT\python.cmd"
 5. Save the file to "Mina Dokument\SecureCRT\Provisioning"
 6. Create the four password objects in "Min Arbetsyta --> Privat"
 
-Viktigt:
+Important:
 When a password is changed, the private key needs to be downloaded again.
 
 
