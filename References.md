@@ -57,5 +57,5 @@ https://docs.python.org/3/library/importlib.html
 https://github.com/solarwinds/orionsdk-python
 - Bandit  
 https://pypi.org/project/bandit/
-- Module: python-gnupg
+- Module: python-gnupg  
 https://pypi.org/project/gnupg/
