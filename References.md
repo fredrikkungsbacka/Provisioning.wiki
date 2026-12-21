@@ -38,9 +38,6 @@ https://pypi.org/project/certifi/
 https://github.com/certifi/python-certifi
 - Module: urllib3  
 https://urllib3.readthedocs.io/en/latest/index.html
-- Module: pgpy  
-https://pypi.org/project/PGPy/  
-https://github.com/SecurityInnovation/PGPy
 - Module: copy  
 https://docs.python.org/3/library/copy.html
 - Module: pyspnego  
@@ -60,4 +57,5 @@ https://docs.python.org/3/library/importlib.html
 https://github.com/solarwinds/orionsdk-python
 - Bandit  
 https://pypi.org/project/bandit/
-
+- Module: python-gnupg
+https://pypi.org/project/gnupg/
