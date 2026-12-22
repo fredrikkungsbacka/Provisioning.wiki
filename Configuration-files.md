@@ -1,271 +1,311 @@
 # Configuration files
 
-The Cisco Provisioning Script uses external configuration files to separate application logic from user-specific settings, environment-specific configuration and technical definitions.
+## Overview
 
-This separation allows the application to be adapted to changes in the operational environment without requiring modifications to the Python source code.
+The Cisco Provisioning Script uses external configuration files to separate application logic from user-specific settings, infrastructure configuration and device-specific characteristics.
 
-All configuration files use the JSON format.
+This separation supports centralized administration, portability, maintainability and consistent operational behavior.
 
-## Configuration overview
+Configuration files use JavaScript Object Notation (JSON).
 
-| File | Purpose | Scope | Location |
-|---|---|---|---|
-| `personalsettings.json` | User-specific settings and preferences. | User | Local workstation |
-| `settings.json` | Application and environment-specific settings. | Shared | Script directory |
-| `models.json` | Supported network device models and their characteristics. | Shared | Script directory |
-| `networks.json` | Network definitions and network-specific configuration. | Shared | Script directory |
-| `groups.json` | Cisco ISE group definitions and associated menu options. | Shared | Script directory |
-| `vlans.json` | Standardized VLAN definitions and naming. | Shared | Script directory |
+## Configuration inventory
 
-Shared configuration files are maintained centrally and distributed together with the application through the Network Team's shared document library.
+The application uses six principal JSON configuration files.
 
-## User-specific configuration
+| File | Purpose | Scope |
+|---|---|---|
+| `settings.json` | Application settings, infrastructure integrations and dependency definitions. | Shared |
+| `models.json` | Network device model definitions and hardware characteristics. | Shared |
+| `networks.json` | Network definitions used during device provisioning. | Shared |
+| `groups.json` | Cisco ISE group definitions and associated identifiers. | Shared |
+| `vlans.json` | Standardized VLAN identifiers and names. | Shared |
+| `personalsettings.json` | User-specific application settings. | Personal |
 
-### personalsettings.json
+Shared configuration files are maintained centrally and distributed through the Network Team's shared document library.
 
-Contains settings specific to the individual user and their local application environment.
+User-specific configuration is maintained locally and independently of shared configuration.
 
-**Purpose**
+## settings.json
 
-- Maintain user-specific application settings.
-- Preserve individual preferences between script executions.
-- Separate personal settings from shared application configuration.
+The `settings.json` file contains centralized application settings and environment-specific configuration.
 
-**Location**
+Its purpose is to allow operational parameters to be maintained without unnecessarily modifying the Python source code.
 
-Stored locally on the user's workstation.
+Configuration areas include:
 
-**Maintenance considerations**
+- Infrastructure system connection settings.
+- API endpoints and communication parameters.
+- Authentication-related settings.
+- Certificate trust configuration.
+- Passbolt integration settings.
+- Python dependency definitions.
+- Application-wide operational parameters.
 
-- Settings are specific to the individual user.
-- The file must not be included in the shared application distribution.
-- Changes must not affect other users of the application.
-- User-specific information must be handled in accordance with applicable information security requirements.
+### Python dependencies
 
-## Environment-specific configuration
+Required third-party Python packages are defined centrally in `settings.json`.
 
-### settings.json
+Package definitions are organized according to applicable functional areas and user requirements.
 
-Contains application settings and configuration specific to the environment in which the script operates.
+The application uses these definitions when verifying, installing and updating Python dependencies.
 
-**Purpose**
+Changes to dependency definitions may affect the application independently of changes to `provisioning.py`.
 
-- Define application-wide settings.
-- Maintain environment-specific parameters.
-- Configure supporting infrastructure systems and integrations.
-- Define Python package dependencies and maintenance settings.
-- Separate organization-specific configuration from the Python source code.
+Refer to [Requirements](Requirements) and [Release management](Release-management).
 
-**Location**
+### Infrastructure settings
 
-Stored in the script directory.
+Infrastructure-specific connection parameters should be maintained in `settings.json` rather than embedded directly in operational functions.
 
-**Maintenance considerations**
+Changes to connection parameters must consider the affected integration, authentication requirements and certificate trust configuration.
 
-Changes to this file may affect multiple operations and infrastructure system integrations.
+Refer to [Integrations](Integrations).
 
-Configuration changes must be evaluated against the current application version and the operational environment before being distributed.
+## models.json
 
-Environment-specific settings must not be embedded directly in the Python source code when they can be maintained through this file.
+The `models.json` file contains centralized definitions of network device models and their associated technical characteristics.
 
-## Technical definitions
+Model definitions provide information used by model-dependent application functionality.
 
-### models.json
+Configuration areas include:
 
-Contains definitions and characteristics of supported network device models.
+- Device model identifiers.
+- Target firmware versions and software images.
+- Software installation characteristics.
+- Access interface definitions.
+- Trunk interface definitions.
+- Network module definitions.
+- Conventional stacking capabilities.
+- Horizontal stacking capabilities.
+- Other model-specific operational characteristics.
 
-**Purpose**
+The application uses these definitions to adapt standardized operational workflows to different hardware platforms.
 
-- Identify supported network device models.
-- Maintain model-specific characteristics.
-- Accommodate hardware-specific differences.
-- Support standardized device provisioning and configuration.
-- Reduce the need for model-specific logic within the Python source code.
+The file is the authoritative source of configured device models.
 
-**Location**
+A model being defined in `models.json` does not independently establish that every application operation has been validated for that model.
 
-Stored in the script directory.
+Refer to [Supported devices](Supported-devices) for model detection, firmware management and procedures for introducing new device models.
 
-**Maintenance considerations**
+## networks.json
 
-New device models and changes to existing model definitions must be validated through representative functional testing.
+The `networks.json` file contains network definitions used by the application during device provisioning.
 
-Particular attention should be given to differences in hardware capabilities, interface configuration, software compatibility and device-specific behavior.
+Its purpose is to maintain environment-specific network information independently of application logic.
 
-Changes to model definitions may affect multiple operational workflows.
+Network definitions support standardized selection and processing of network-related configuration.
 
-### networks.json
+Changes to network definitions must consider:
 
-Contains network definitions and network-specific configuration used when managing and provisioning client network switches.
+- Addressing requirements.
+- Management connectivity.
+- Applicable network segments.
+- Dependencies on IP address management.
+- Existing device provisioning workflows.
 
-**Purpose**
+Incorrect network definitions may result in incorrect device configuration or unsuccessful management connectivity.
 
-- Maintain centralized network definitions.
-- Provide network-specific configuration parameters.
-- Support standardized device provisioning.
-- Ensure consistent application of network configuration across supported devices.
+Network definitions must remain consistent with the operational network architecture.
 
-**Location**
+## groups.json
 
-Stored in the script directory.
+The `groups.json` file contains Cisco ISE group definitions and associated identifiers used by application functionality.
 
-**Maintenance considerations**
+Centralized group definitions allow the application to reference infrastructure objects without embedding individual identifiers directly in the Python source code.
 
-The configuration must reflect the current network architecture and applicable network design principles.
+The file supports functionality involving endpoint management, group selection and associated operational workflows.
 
-Changes should be coordinated with corresponding changes to the operational network environment.
+Group names and identifiers must correspond to the intended objects in Cisco ISE.
 
-Incorrect network definitions may result in invalid device configuration or loss of network connectivity.
+Changes to group definitions should be validated against the current Cisco ISE configuration.
 
-### groups.json
+Menu option 100 provides functionality supporting the identification of relevant Cisco ISE group and profile identifiers.
 
-Contains Cisco Identity Services Engine (ISE) group definitions, associated identifiers and menu options.
+Refer to [Menu options](Menu-options) and [Integrations](Integrations).
 
-**Purpose**
+## vlans.json
 
-- Maintain centralized definitions of Cisco ISE groups.
-- Associate group names with their corresponding internal identifiers.
-- Provide standardized options for endpoint management.
-- Reduce the need to manually retrieve or enter Cisco ISE identifiers.
+The `vlans.json` file contains standardized VLAN identifiers and associated names.
 
-**Location**
+Its purpose is to maintain consistent VLAN naming and configuration across supported network devices.
 
-Stored in the script directory.
+The file is used by applicable VLAN-related operational workflows, including menu option 16.
 
-**Maintenance considerations**
+VLAN definitions must remain consistent with the operational network architecture and established segmentation requirements.
 
-Group definitions and identifiers must correspond to the current Cisco ISE environment.
+Changes to VLAN definitions should consider:
 
-Changes to group names, identifiers or endpoint management policies may require corresponding updates to this file.
+- Existing VLAN assignments.
+- Standardized VLAN naming.
+- Applicable trunk configuration.
+- Dependencies on network segmentation.
+- Potential operational consequences.
 
-Menu option 100 can be used to retrieve internal identifiers associated with existing endpoints.
+The presence of a VLAN in `vlans.json` does not establish that the VLAN is configured or available on every network device.
 
-Refer to [Menu options](Menu-options) for additional information.
+Refer to [Menu options](Menu-options).
 
-### vlans.json
+## personalsettings.json
 
-Contains centralized VLAN definitions and standardized VLAN names.
+The `personalsettings.json` file contains user-specific application settings.
 
-**Purpose**
+Unlike shared configuration files, this file is maintained individually for each user.
 
-- Maintain consistent VLAN naming across the network infrastructure.
-- Provide centralized VLAN definitions for automated configuration.
-- Reduce manual entry of VLAN names.
-- Support standardized VLAN management across network devices.
+User-specific configuration may include:
 
-**Location**
+- Personal application preferences.
+- User-specific runtime settings.
+- Passbolt identity information.
+- Information supporting application initialization and maintenance.
 
-Stored in the script directory.
+The application may create or update user-specific settings during normal execution.
 
-**Maintenance considerations**
+The file must not be replaced unnecessarily when distributing new application versions.
 
-VLAN definitions must reflect the current operational network environment.
+Changes to its structure must consider compatibility with existing user installations.
 
-New VLANs and changes to existing VLAN names should be maintained centrally to ensure consistent configuration across network devices.
+Authentication secrets must not be stored in ordinary personal configuration data.
 
-Menu option 16 uses this file when creating or updating VLANs on a connected switch.
+Refer to [Credential management](Credential-management) for Passbolt identity handling.
 
-Refer to [Menu options](Menu-options) for additional information.
+## Configuration architecture
+
+The configuration architecture separates different categories of information according to their responsibilities.
+
+| Information | Authoritative source |
+|---|---|
+| Application implementation | `provisioning.py` |
+| Application and integration settings | `settings.json` |
+| Managed Python dependencies | `settings.json` |
+| Device model characteristics | `models.json` |
+| Target device firmware | `models.json` |
+| Network definitions | `networks.json` |
+| Cisco ISE group definitions | `groups.json` |
+| Standardized VLAN definitions | `vlans.json` |
+| User-specific settings | `personalsettings.json` |
+| Authentication credentials | Passbolt |
+
+Information should not be duplicated across configuration files or embedded directly in application logic when an authoritative configuration source already exists.
+
+Refer to [Architecture](Architecture).
 
 ## Configuration management
 
-### File format
+Shared configuration files are maintained centrally and distributed through the established operational distribution location.
 
-All configuration files must contain valid JSON and comply with the structure expected by the application.
-
-The following principles apply:
-
-- Preserve existing property names and data types unless corresponding application changes are implemented.
-- Use consistent naming conventions and formatting.
-- Maintain valid JSON syntax.
-- Avoid duplicate property names.
-- Do not introduce unsupported configuration properties without evaluating their intended behavior.
-- Ensure that required properties and values are present.
-
-JSON does not support comments. Explanations of configuration properties and technical decisions should therefore be maintained in the documentation.
+Configuration changes may be introduced independently of application source code releases, provided compatibility is maintained.
 
 ### Configuration changes
 
-Changes to shared configuration files must be evaluated in the context of the application and the operational environment.
+Before introducing a configuration change:
 
-Before distributing configuration changes:
+1. Identify the affected configuration file and properties.
+2. Identify dependent application functionality.
+3. Verify the intended values against applicable infrastructure systems.
+4. Validate JSON syntax and application compatibility.
+5. Perform representative functional testing.
+6. Distribute the updated configuration.
+7. Document significant changes where applicable.
 
-1. Verify that the JSON syntax is valid.
-2. Verify that property names and data types are correct.
-3. Evaluate dependencies between configuration files.
-4. Evaluate compatibility with the current application version.
-5. Perform functional testing of affected operations.
-6. Ensure that the previous configuration can be restored if required.
-7. Update the relevant documentation.
-
-Successful JSON syntax validation does not necessarily establish that the configuration is operationally correct.
+Changes affecting required properties, data types or configuration structures must be coordinated with the corresponding application implementation.
 
 ### Configuration compatibility
 
-Configuration files and the Python source code must remain compatible.
+Valid JSON syntax does not independently establish application compatibility.
 
-Changes to configuration structures, property names or data types may require corresponding changes to the application.
+The application also depends on expected property names, data types, identifiers and relationships between configuration values.
 
-Where practical, changes should preserve compatibility with existing configurations.
+Configuration files must remain compatible with the intended application version.
 
-Application updates that introduce incompatible configuration changes should include updated configuration files and appropriate migration instructions.
+Refer to [Release management](Release-management) for coordinated distribution and compatibility management.
 
-### Version management
+## Configuration validation
 
-Shared configuration files should be maintained under version control in an approved environment.
+JSON syntax can be validated using Python's standard library.
 
-Version management should provide:
+For example:
 
-- Traceability of configuration changes.
-- Identification of changes between revisions.
-- Recovery of previous configuration versions.
-- Coordination between application and configuration updates.
+```cmd
+python -m json.tool settings.json
+```
 
-User-specific configuration files must be managed separately from shared configuration files.
+The same command can be used with other JSON configuration files.
 
-## Information security
+Successful execution verifies that the file contains valid JSON syntax.
 
-Configuration files may contain information about the municipality's network infrastructure, supporting systems and operational environment.
+It does not verify:
 
-The following principles apply:
+- Required application properties.
+- Expected application-specific data types.
+- Valid infrastructure identifiers.
+- Correct operational values.
+- Compatibility with the application implementation.
 
-- Access to configuration files must be restricted to authorized personnel.
-- Modification permissions must be limited to personnel responsible for maintaining the configuration.
-- Credentials and private cryptographic keys must not be embedded in shared configuration files.
-- Environment-specific configuration must not be included in externally distributed application components without prior authorization.
-- Configuration files must not be uploaded to unauthorized repositories or external services.
-- Backup copies must be protected according to the sensitivity of their contents.
+Configuration changes therefore require appropriate functional validation.
 
-> [!IMPORTANT]
-> Separating configuration from the Python source code improves portability and maintainability, but does not automatically make either component suitable for external distribution.
+Refer to [Testing and validation](Testing-and-validation).
 
-Refer to [Copyright and terms of use](Copyright-and-terms-of-use) for applicable restrictions.
+## Supporting files
 
-## Related files
-
-The application also uses files that are not considered configuration files.
+In addition to the principal JSON configuration files, the application may use supporting files for installation, authentication and individual operational workflows.
 
 | File category | Purpose |
 |---|---|
-| Asset information | Provides asset data exported from the asset management system. |
-| Log files | Records operational activity and supports troubleshooting. |
-| Private key files | Supports authentication and cryptographic operations. |
-| Offline credential files | Supports credential access when Passbolt is unavailable. |
-| Operation-specific input files | Provides input for individual operations, including bulk configuration. |
-| Generated output files | Contains information or cryptographic material generated by individual operations. |
+| Certificate trust files | Verification of applicable infrastructure services. |
+| Passbolt private key | Cryptographic authentication against Passbolt. |
+| Offline credential exports | Limited credential availability when Passbolt is unavailable. |
+| Spreadsheet files | Operational input or supporting asset information. |
+| Device lists | Target selection for applicable bulk operations. |
+| Command files | CLI commands used by applicable bulk operations. |
+| Log files | Operational records and troubleshooting information. |
+| Certificate files | Certificate management input and output. |
+| Private keys and PFX files | Cryptographic material generated or processed by certificate management operations. |
 
-These files have different lifecycle, access control, retention and backup requirements and must be managed according to their respective purpose.
+These files are not ordinary application configuration files and may have different storage, distribution and protection requirements.
+
+Refer to [Installation](Installation), [Menu options](Menu-options) and [Credential management](Credential-management).
+
+## Information security
+
+Configuration files may contain sensitive infrastructure information even when they do not contain authentication secrets.
+
+Access to shared and personal configuration files must be appropriately controlled.
+
+Passwords, private keys, authentication tokens and other authentication secrets must not be embedded in ordinary application configuration files.
+
+Configuration files must be reviewed before being included in externally accessible repositories, documentation or diagnostic information.
+
+Refer to [Information security](Information-security).
+
+## Backup and recovery
+
+Shared configuration files and application source code should remain recoverable as compatible sets.
+
+User-specific configuration must be considered separately when recovering an individual workstation.
+
+OneDrive synchronization must not be considered an independent backup mechanism.
+
+Refer to [Backup and recovery](Backup-and-recovery) for backup and restoration procedures.
 
 ## Documentation maintenance
 
-This documentation must be updated whenever changes are introduced to:
+This page describes the purpose, ownership and responsibilities of application configuration files.
 
-- Configuration file names or locations.
-- Configuration file structures.
-- Required or optional configuration properties.
-- Dependencies between configuration files.
-- Configuration validation mechanisms.
-- Information security requirements.
-- Application behavior affected by configuration changes.
+The current application implementation remains authoritative for required configuration properties, data types and processing behavior.
 
-Configuration documentation should reflect the actual behavior of the application rather than its intended or historical behavior.
+Configuration documentation must be updated when significant structural or functional changes are introduced.
+
+Environment-specific values and sensitive infrastructure information should not be duplicated in the Wiki.
+
+## Related documentation
+
+- [Architecture](Architecture)
+- [Requirements](Requirements)
+- [Installation](Installation)
+- [Integrations](Integrations)
+- [Credential management](Credential-management)
+- [Supported devices](Supported-devices)
+- [Testing and validation](Testing-and-validation)
+- [Release management](Release-management)
+- [Backup and recovery](Backup-and-recovery)
+- [Information security](Information-security)
