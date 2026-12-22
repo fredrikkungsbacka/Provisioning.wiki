@@ -10,13 +10,16 @@ These integrations reduce manual administration, improve consistency across infr
 |---|---|---|
 | VanDyke SecureCRT | Terminal communication and session management | Native scripting API |
 | Cisco Identity Services Engine (ISE) | Network device and endpoint management | REST API |
-| Cisco Catalyst Center | Network device management | REST API |
-| Microsoft Active Directory | Directory services and authorization | PowerShell and directory-related operations |
+| Cisco Catalyst Center | Network device inventory and management | REST API |
+| Microsoft Active Directory | Directory services and authorization | Windows and PowerShell mechanisms |
 | Microsoft PowerShell | Remote command execution | PowerShell Remoting Protocol (PSRP) |
-| SolarWinds IPAM | IP address management | SolarWinds API |
-| SolarWinds NCM | Network configuration management | SolarWinds API |
-| Cisco Firepower Management Center (FMC) | Firewall management | REST API |
-| Passbolt | Centralized credential management | REST API |
+| Microsoft DNS | DNS record management | Remote PowerShell |
+| DNS resolver | Hostname and IP address resolution | Operating system resolver |
+| SolarWinds IPAM | IP address management | SWIS API |
+| SolarWinds NPM | Network monitoring and node management | SWIS API |
+| SolarWinds NCM | Network configuration management | SWIS API |
+| Cisco Firepower Management Center (FMC) | Firewall management integration | REST API |
+| Passbolt | Centralized credential management | REST API and OpenPGP |
 
 Integration-specific configuration is maintained separately from the Python source code.
 
@@ -154,6 +157,39 @@ The application uses Python packages supporting remote PowerShell execution and 
 
 Changes to PowerShell remoting configuration, authentication policies or remote execution permissions may affect application functionality.
 
+### Domain Name System (DNS)
+
+DNS provides hostname resolution and supports standardized device provisioning and management.
+
+#### DNS resolution
+
+The application uses DNS for device identification, hostname resolution and reverse address lookups.
+
+DNS resolution is performed through the operating system's resolver using the Python socket library.
+
+#### DNS record management
+
+The application supports management of DNS records as part of operational device management workflows.
+
+**Functionality**
+
+- Creation of DNS records during device provisioning.
+- Removal of DNS records when devices are removed from the operational environment.
+
+**Requirements**
+
+- Access to the applicable DNS infrastructure.
+- Functional hostname and IP address resolution.
+- Appropriate permissions for operations that modify DNS records.
+
+**Operational considerations**
+
+DNS availability and consistent hostname resolution are prerequisites for several device management and monitoring operations.
+
+Successful DNS resolution does not independently verify device identity or management service availability.
+
+DNS records should remain consistent with device configuration and IP address management information.
+
 ### SolarWinds
 
 SolarWinds provides centralized infrastructure monitoring, IP address management and network configuration management.
@@ -178,14 +214,25 @@ SolarWinds NCM provides network device configuration management capabilities.
 
 Its integration supports network device management workflows within the SolarWinds environment.
 
-#### Network monitoring and node management
+#### Network Performance Monitor (NPM)
+
+SolarWinds NPM provides centralized network monitoring and node management.
 
 **Functionality**
 
-- Registration of network devices for monitoring.
+- Automated device discovery and registration.
+- Interface discovery and import.
 - Removal of network devices.
 - Retrieval of unmanaged nodes.
 - Restoration of reachable unmanaged nodes to a managed state.
+
+Device discovery uses configured device-specific credentials.
+
+Interface discovery and import are controlled by configuration properties defining interface types, operational states and interface description filters.
+
+Device discovery is an asynchronous operation. The application follows the discovery process and verifies the resulting node inventory.
+
+Monitoring management is logically separate from IP address management, even though both integrations use the SolarWinds platform and SWIS API.
 
 **Integration method**
 
@@ -247,76 +294,23 @@ Infrastructure integrations may be affected by changes to external APIs, authent
 
 Integration-specific functionality should be maintained through dedicated and reusable functions.
 
-Changes to an integration must consider affected operational workflows and compatibility requirements.
-
-Refer to [Architecture](Architecture), [Testing and validation](Testing-and-validation) and [Information security](Information-security).
-
-### Authentication and authorization
-
-Each integration must use authentication mechanisms appropriate to the target system.
-
-The following principles apply:
-
-- Credentials must be retrieved through approved credential management mechanisms.
-- Standard and privileged accounts must be maintained separately where applicable.
-- Permissions must be limited to those required by the intended operation.
-- Authorization must be enforced by the target system.
-- Credentials and authentication tokens must not be unnecessarily retained or exposed.
-
-Application-level authorization does not replace authorization controls implemented by individual infrastructure systems.
-
-### Communication security
-
-Communication with integrated infrastructure systems must be protected using appropriate security mechanisms.
-
-The following principles apply:
-
-- Use encrypted communication where supported.
-- Validate server certificates where applicable.
-- Protect authentication information during transmission.
-- Avoid exposing sensitive information through diagnostic output or logs.
-- Apply appropriate connection and response timeouts.
-
-Any intentional deviations from these principles must be justified and documented.
-
 ### API compatibility
 
-Infrastructure systems may introduce changes to their APIs independently of the application.
-
-Such changes may affect:
+Changes to integrated infrastructure systems may affect:
 
 - Authentication mechanisms.
 - API endpoints.
-- Request parameters.
-- Response structures.
+- Request parameters and response structures.
 - Supported operations.
 - Object identifiers.
 - Authorization requirements.
 - Pagination and rate limiting.
 
-Application functionality must be evaluated when integrated infrastructure systems are upgraded or when their API configurations are changed.
+Application compatibility should be evaluated when integrated infrastructure systems or their API configurations are changed.
 
 API documentation should correspond to the deployed infrastructure system.
 
-Refer to [References](References) for relevant technical documentation.
-
-### Error handling
-
-Integration-related errors must be handled in a manner that preserves operational integrity and provides meaningful feedback to the user.
-
-The following principles apply:
-
-- Validate API responses before processing returned data.
-- Distinguish between authentication, authorization, connectivity and application errors.
-- Apply appropriate timeouts.
-- Retry operations only when safe and appropriate.
-- Verify the outcome of operations that modify external systems.
-- Report partially completed operations.
-- Identify any remaining manual actions.
-
-An unsuccessful response does not necessarily mean that the requested operation was not performed.
-
-The actual state of the target system should be verified before repeating operations that modify external systems.
+Refer to [References](References).
 
 ### Integration availability
 
@@ -324,26 +318,24 @@ The availability of individual application functions depends on the availability
 
 An unavailable integration should not unnecessarily prevent unrelated operations from being performed.
 
-Where an operation depends on multiple infrastructure systems, the application must consider the consequences of partial availability and incomplete execution.
+Operations involving multiple infrastructure systems may be partially completed if an integration becomes unavailable.
 
-Offline functionality should be maintained where technically appropriate and consistent with applicable security requirements.
+Successful submission of an API request does not necessarily establish that the intended operation has completed.
 
-### Integration testing
+Refer to [Troubleshooting and known limitations](Troubleshooting-and-known-limitations) and [Backup and recovery](Backup-and-recovery) for operational troubleshooting and recovery guidance.
 
-Changes affecting an integration should be validated through representative functional testing.
+### Security and validation
 
-Testing should cover applicable scenarios, including:
+Requirements and guidance for integration development and maintenance are maintained in the following documentation.
 
-- Successful authentication.
-- Successful information retrieval.
-- Successful creation, modification and removal of objects.
-- Insufficient permissions.
-- Invalid or unexpected responses.
-- Unavailable infrastructure systems.
-- Connection and response timeouts.
-- Partial execution of operations involving multiple systems.
-
-Successful API communication alone does not establish that an operational workflow functions correctly.
+| Area | Reference |
+|---|---|
+| Integration architecture | [Architecture](Architecture) |
+| Authentication and credential handling | [Credential management](Credential-management) |
+| Authorization and communication security | [Information security](Information-security) |
+| Implementation and error handling | [Development guidelines](Development-guidelines) |
+| Integration testing | [Testing and validation](Testing-and-validation) |
+| Compatibility and release procedures | [Release management](Release-management) |
 
 ## Documentation maintenance
 
@@ -361,3 +353,35 @@ Changes affecting the following areas should be reflected in this documentation:
 - Information security requirements.
 
 Documentation should reflect the actual behavior of the application and the infrastructure systems deployed in the operational environment.
+
+#### Asynchronous operations
+
+Catalyst Center operations may be executed asynchronously.
+
+Successful submission of an API request does not necessarily indicate that the requested operation has completed.
+
+Registration and synchronization operations return a task identifier that can be used to retrieve the operation status.
+
+Where operationally necessary, task completion and the resulting device inventory state should be verified independently.
+
+### SolarWinds Network Performance Monitor
+
+The application integrates with SolarWinds through the SolarWinds Information Service (SWIS) API to manage network monitoring.
+
+The integration supports automated device discovery and registration using configured device-specific credentials.
+
+Interface discovery and import are controlled by configuration properties defining interface types, operational states and interface description filters.
+
+Device discovery is an asynchronous operation. The application follows the discovery process and verifies the resulting node inventory.
+
+Monitoring management is logically separate from IP address management, even though both integrations use the SolarWinds platform and SWIS API.
+
+### DNS
+
+The application uses DNS for device identification, hostname resolution and reverse address lookups.
+
+DNS resolution is performed through the operating system's resolver using the Python socket library.
+
+DNS availability and consistent hostname resolution are prerequisites for several device management and monitoring operations.
+
+Successful DNS resolution does not independently verify device identity or management service availability.
