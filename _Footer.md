@@ -1,2 +1,5 @@
-This is a script to provision, make standard changes and reporting to Cisco devices at Kungsbacka kommun.
-It provides integration with several tools and systems used by the network team.
+**Cisco Provisioning Script** — Developed and maintained by the Network Team at Digitalt center, Kungsbacka Municipality.
+
+Copyright © Kungsbacka Municipality. All rights reserved.
+
+[Home](Home) · [Menu options](Menu-options) · [Copyright and terms of use](Copyright-and-terms-of-use)
