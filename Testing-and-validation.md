@@ -2,66 +2,46 @@
 
 ## Overview
 
-Testing and validation are essential to ensuring the operational reliability, security and compatibility of the Cisco Provisioning Script.
+Testing and validation ensure that application changes behave as intended without introducing unintended operational or security consequences.
 
-The application performs operations that may directly affect production network devices and supporting infrastructure systems.
+The application interacts with network devices, infrastructure APIs, authentication systems and the SecureCRT scripting environment.
 
-Successful execution of Python code does not necessarily establish that an operational workflow functions correctly or that the intended infrastructure changes have been applied.
+Testing therefore requires a combination of static analysis, functional verification and practical validation against representative infrastructure.
 
-Testing must therefore consider both application behavior and the actual outcome of operational changes.
-
-## Testing objectives
-
-The primary objectives of testing are to:
-
-- Verify that new functionality operates as intended.
-- Ensure that existing functionality remains unaffected by changes.
-- Identify programming errors and security issues.
-- Verify compatibility with supported network devices.
-- Verify compatibility with supporting infrastructure systems.
-- Validate error handling and recovery behavior.
-- Prevent unintended configuration changes.
-- Minimize operational risks associated with new releases.
-- Preserve established compatibility mechanisms and operational workarounds.
-
-Testing should be proportionate to the complexity, scope and potential operational impact of the change.
+The extent of testing should reflect the operational impact of the change rather than the number of source code lines modified.
 
 ## Testing principles
 
-The following principles apply:
+The following principles apply to application development and maintenance:
 
-- Test changes in an environment representative of the intended operational environment.
-- Verify actual operational outcomes rather than relying solely on application messages.
-- Include both successful execution and expected failure scenarios.
-- Consider dependencies between functions and infrastructure systems.
-- Preserve established operational behavior unless changes are intentional.
-- Use representative network device models and connection types.
-- Document significant test results and identified limitations.
-- Protect sensitive information used or generated during testing.
+- Static analysis complements but does not replace functional testing.
+- Successful command execution does not necessarily establish a successful operational outcome.
+- Configuration changes should be verified against the actual state of affected systems.
+- Changes to shared functions require consideration of dependent functionality.
+- Expected failures and user cancellation should be tested alongside successful execution.
+- Destructive operations require appropriate recovery capabilities.
+- Testing should be proportionate to operational risk.
+- Known limitations and unresolved findings should be documented.
 
-Successful static code analysis must not be considered sufficient evidence of operational correctness.
+## Testing methods
 
-## Testing categories
-
-| Category | Purpose |
+| Method | Purpose |
 |---|---|
-| Static analysis | Identify programming errors, type inconsistencies and potential security issues. |
-| Unit testing | Verify isolated functions and individual components. |
-| Functional testing | Verify that individual operations behave as intended. |
-| Integration testing | Verify communication with supporting infrastructure systems. |
-| Regression testing | Verify that existing functionality remains unaffected by changes. |
-| Compatibility testing | Verify functionality across supported devices, software and execution environments. |
-| Negative testing | Verify behavior when invalid input or expected failures occur. |
-| Security testing | Verify security-related behavior and protection of sensitive information. |
+| Static analysis | Identify programming errors, type inconsistencies, code quality issues and common security weaknesses. |
+| Unit testing | Verify isolated functions and data processing. |
+| Functional testing | Verify individual application operations. |
+| Integration testing | Verify interaction with external infrastructure systems. |
+| Regression testing | Verify that existing functionality remains operational following changes. |
+| Compatibility testing | Verify behavior across representative software and hardware environments. |
+| Negative testing | Verify behavior when invalid input or unexpected conditions occur. |
+| Security testing | Verify security-related functionality and protection of sensitive information. |
 | End-to-end testing | Verify complete operational workflows across affected systems. |
 
-The applicable testing categories should be determined by the nature and operational impact of the change.
+Not every change requires every testing method.
 
 ## Static analysis
 
-Static analysis should be performed before functional testing and release.
-
-The following tools are used:
+The following tools are used during application development.
 
 | Tool | Purpose |
 |---|---|
@@ -69,592 +49,465 @@ The following tools are used:
 | Mypy | Static type checking and validation of type annotations. |
 | Bandit | Identification of common security issues in Python source code. |
 
-Static analysis can be performed using:
+Static analysis should be performed before functional validation of significant code changes.
 
-```cmd
-python -m pylint provisioning.py
-python -m mypy provisioning.py
-python -m bandit provisioning.py
-```
+Identified findings should be corrected or evaluated and justified.
 
-Identified findings should be resolved or evaluated and justified.
+Intentional architectural decisions, SecureCRT runtime dependencies and established operational workarounds must be considered when evaluating findings.
 
-Intentional deviations associated with the application's architecture, SecureCRT runtime objects and established operational mechanisms must be considered when evaluating findings.
+A successful static analysis result does not establish that the application will behave correctly during actual execution.
 
-Refer to [Development guidelines](Development-guidelines) for additional information.
+Refer to [Development guidelines](Development-guidelines) for tool usage, coding conventions and handling of findings.
 
 ## Unit testing
 
-Unit testing should be considered for functionality that can be isolated from SecureCRT and external infrastructure systems.
+Automated unit testing may complement existing development and validation practices.
 
-Suitable functionality may include:
+Functions that do not depend directly on SecureCRT or external infrastructure are particularly suitable for isolated testing.
 
-- Input validation.
-- Regular expression processing.
+Examples include:
+
 - IP address and network calculations.
 - MAC address normalization.
-- Hostname validation.
+- Hostname and interface validation.
+- Regular expression processing.
 - Configuration data processing.
-- Data transformation.
-- API request construction.
+- Software version comparison.
 - API response interpretation.
-- File content validation.
+- Credential structure validation.
 
-Where practical, isolated functions should be designed to support testing without requiring access to production infrastructure.
+Representative test data and mock objects may be used to simulate external dependencies.
 
-### External dependencies
+The application's single-file architecture and SecureCRT runtime dependencies must be considered when introducing automated testing.
 
-Mock objects and representative test data may be used to simulate external dependencies.
+Application architecture should not be unnecessarily modified solely to accommodate a testing framework.
 
-This may include:
+Mock-based testing does not replace practical validation against actual network devices and infrastructure systems.
 
-- API responses.
-- Configuration files.
-- Authentication results.
-- SecureCRT runtime objects.
-- Device command output.
-- File system operations.
+## SecureCRT testing
 
-Simulated responses should include both expected and unexpected data structures.
+SecureCRT is the application's execution environment and provides functionality that cannot be fully validated through ordinary Python static analysis.
 
-Mock-based testing does not replace functional testing against actual infrastructure systems and network devices.
+Changes affecting SecureCRT interaction must be tested within the actual scripting environment.
+
+### Terminal communication
+
+Particular attention should be given to changes involving:
+
+- `Screen.Send()`
+- `Screen.WaitForString()`
+- `Screen.ReadString()`
+- `Sleep()`
+- Prompt detection.
+- Command echo handling.
+- Terminal synchronization.
+- Session and tab management.
+
+Terminal communication depends on device response times, connection characteristics and network operating system behavior.
+
+Established delays and synchronization mechanisms must not be removed solely because they appear unnecessary during code review.
+
+Changes to terminal communication should be tested against representative devices using applicable serial console and SSH connections.
+
+### User interface
+
+Changes affecting interactive dialogs should verify:
+
+- Correct menu presentation.
+- Button and keyboard interaction.
+- Input validation.
+- Confirmation dialogs.
+- Password masking.
+- Cancellation behavior.
+- Error messages.
+- Dialog closure and return values.
+
+Both interactive menu execution and direct execution through the SecureCRT Button Bar should be considered where applicable.
 
 ## Functional testing
 
-Functional testing verifies that individual application operations behave as intended.
+Functional testing verifies that an individual application operation produces its intended result.
 
-Testing should cover the complete execution of the affected operation, including:
-
-- Operation initialization.
-- User input.
-- Input validation.
-- Authentication and authorization.
-- Interaction with target devices and infrastructure systems.
-- Processing of returned information.
-- Configuration changes.
-- Operational feedback.
-- Resource cleanup.
-- Verification of the final result.
-
-Functional testing should consider both normal operational scenarios and known edge cases.
+Testing should include applicable initialization, input validation, authentication, execution, error handling and cleanup.
 
 ### Device provisioning
 
-Device provisioning should be tested against representative supported network device models.
+Device provisioning is a multi-system operation and requires end-to-end validation.
 
-Testing should verify applicable functionality, including:
+| Area | Expected verification |
+|---|---|
+| Device identification | Correct model and hardware characteristics are identified. |
+| Initial device state | Required provisioning prerequisites are fulfilled. |
+| Firmware | Intended software version is installed and running. |
+| Interface configuration | Correct access and trunk interfaces are configured. |
+| Management configuration | Intended management connectivity is established. |
+| IP address management | Correct address allocation is recorded. |
+| Infrastructure registration | Required device records are created in applicable systems. |
+| DNS | Required DNS records are available and correct. |
+| Configuration persistence | Required configuration survives a reload. |
+| Logging | Relevant operational information is available. |
 
-- Device identification.
-- Initial device state.
-- Serial console communication.
-- Device model-specific behavior.
-- IP address allocation.
-- Firmware compatibility.
-- Standardized configuration.
-- Management connectivity.
-- Registration in supporting infrastructure systems.
-- DNS record creation.
-- Configuration persistence.
-- Operational logging.
-
-The final device configuration and associated infrastructure system records should be verified independently of the application's reported result.
+The resulting device configuration and infrastructure records should be verified independently of the application's reported result.
 
 ### Device management
 
-Testing of device management operations should verify that changes are applied consistently across the affected systems.
+Device registration, removal, renaming, firmware upgrades and monitoring operations should be validated against all affected systems.
 
-Applicable operations include:
-
-- Device registration.
-- Device removal.
-- Device renaming.
-- Firmware upgrades.
-- Restoration of monitoring functionality.
-
-Testing should verify both the intended changes and the absence of unintended changes to unrelated objects.
+Verify that the intended objects are modified and that unrelated objects remain unaffected.
 
 ### Interface and VLAN configuration
 
 Testing should verify:
 
-- Correct identification of the target device.
-- Correct identification of the target interface.
-- Validation of interface names.
-- Validation of VLAN identifiers.
-- Application of standardized configuration.
-- Handling of existing interface configuration.
-- Device model-specific differences.
+- Correct target device and interface.
+- Valid interface and VLAN identifiers.
+- Expected standardized configuration.
+- Handling of existing configuration.
+- Applicable model-specific behavior.
 - Configuration persistence.
-- Expected connectivity and authorization behavior.
+- Expected connectivity and authentication behavior.
 
-Where applicable, the resulting configuration should be compared against the intended standardized configuration.
+Where applicable, compare the resulting configuration against the intended standardized configuration.
 
 ### Endpoint management
 
-Testing of endpoint-related functionality should verify:
+Endpoint-related testing should verify MAC address normalization, endpoint identification, creation, modification and group assignment.
 
-- MAC address validation and normalization.
-- Retrieval of existing endpoint information.
-- Creation of new endpoints.
-- Modification of existing endpoints.
-- Correct assignment of endpoint groups.
-- Handling of existing or duplicate endpoint records.
-- Handling of invalid or unavailable endpoint information.
-- Appropriate authentication and authorization.
+Both existing and previously unknown endpoints should be considered.
 
-The resulting endpoint information should be verified in Cisco ISE.
+Where an operation accepts multiple MAC addresses, verify handling of valid, invalid and duplicate entries.
 
 ### Bulk operations
 
-Bulk operations require particular attention because incorrect behavior may affect multiple production devices.
+Bulk operations require particular consideration because incorrect behavior may affect multiple devices.
 
-Testing should verify:
+Testing should include:
 
-- Input file validation.
-- Target device identification.
-- Command validation.
-- Connection handling.
-- Command execution.
-- Progress reporting.
-- Handling of unreachable devices.
-- Handling of unexpected device responses.
-- Behavior when execution is interrupted.
-- Identification of successfully and unsuccessfully processed devices.
-- Configuration persistence where applicable.
+- Validation of target device lists.
+- Validation of command input.
+- Successful execution against a limited representative device set.
+- Unreachable or incompatible devices.
+- Partial execution.
+- Identification of successful and unsuccessful targets.
+- Operational recovery considerations.
 
-Bulk operations should initially be tested against a limited number of non-production or otherwise approved test devices.
-
-> [!WARNING]
-> Changes affecting bulk operations must not be validated for the first time through unrestricted execution against production infrastructure.
+Configuration-changing bulk operations should be validated against a limited and controlled device set before broader execution.
 
 ### Certificate management
 
-Testing of certificate-related functionality should verify applicable aspects of:
+Certificate-related operations should verify:
 
-- Private key generation.
-- Certificate signing request generation.
-- Subject information.
-- Cryptographic algorithm selection.
-- Certificate and private key association.
-- Certificate chain handling.
-- PFX generation.
-- Password protection.
-- File permissions and secure storage.
-- Handling of invalid or incompatible input files.
+- Correct certificate signing request contents.
+- Expected subject and subject alternative names where applicable.
+- Required cryptographic parameters.
+- Correspondence between certificates and private keys.
+- Correct certificate package contents.
+- Protection of generated private keys.
+- Handling of invalid input and unsuccessful file operations.
 
-Generated cryptographic material should be validated using appropriate independent tools where practical.
-
-Test certificates and private keys must not be confused with production cryptographic material.
-
-## SecureCRT terminal communication testing
-
-SecureCRT terminal communication is a particularly important area of functional and compatibility testing.
-
-Changes affecting terminal communication should be validated against representative network devices, software versions and connection types.
-
-Testing should consider:
-
-- Serial console connections.
-- SSH connections.
-- Different command execution times.
-- Different terminal output formats.
-- Expected and unexpected command prompts.
-- Terminal buffer behavior.
-- Command echo behavior.
-- Incomplete or delayed responses.
-- Connection interruptions.
-- Device restart behavior.
-- Session and tab management.
-
-### Timing and synchronization
-
-Established combinations of `Send()`, `WaitForString()`, `ReadString()` and `Sleep()` must be preserved unless alternative implementations have been validated through practical testing.
-
-Testing should verify that:
-
-- Commands are transmitted at the appropriate time.
-- Characters are not lost during transmission.
-- Expected responses are received.
-- Terminal output is processed correctly.
-- Subsequent commands are not transmitted prematurely.
-- The application correctly identifies completion of device operations.
-
-Testing against a single device or connection type may not be sufficient when modifying shared terminal communication functions.
-
-Refer to [Architecture](Architecture) for the rationale behind established timing and synchronization mechanisms.
+Generated certificate material should be independently inspected where practical.
 
 ## Integration testing
 
-Integration testing verifies communication and operational behavior between the application and supporting infrastructure systems.
+Infrastructure integrations must be validated against representative deployed systems.
 
-Testing should cover applicable functionality within:
+Testing should consider both the application response and the actual state of the external system.
 
-- Cisco Identity Services Engine.
-- Cisco Catalyst Center.
-- Microsoft Active Directory.
-- Microsoft PowerShell.
-- SolarWinds.
-- Cisco Firepower Management Center.
-- Passbolt.
+| Test area | Expected verification |
+|---|---|
+| Connectivity | The intended service can be reached. |
+| Authentication | Valid credentials establish the required access. |
+| Authorization | The account has appropriate permissions for the operation. |
+| Request construction | Requests contain the intended parameters and identifiers. |
+| Response processing | Expected responses are interpreted correctly. |
+| Error handling | Unexpected responses and unsuccessful requests are handled appropriately. |
+| Write operations | Intended changes are present in the target system. |
+| Resource cleanup | Temporary resources and sessions are handled appropriately. |
 
-For each affected integration, testing should consider:
+Changes to shared API functions should be tested against representative dependent operations.
 
-- Network connectivity.
-- Authentication.
-- Authorization.
-- Certificate validation.
-- API request construction.
-- API response processing.
-- Creation, modification and removal of objects.
-- Unexpected response structures.
-- Unavailable services.
-- Connection and response timeouts.
+Refer to [Integrations](Integrations) for the application integration inventory.
 
-### Verification of external changes
+### Partial execution
 
-Successful API communication does not necessarily establish that the intended operation has been completed.
+Operations involving multiple independent infrastructure systems may complete only partially.
 
-Where an operation modifies an external system, the resulting state should be verified independently where practical.
+Testing should consider scenarios where an earlier activity succeeds but a subsequent activity fails.
 
-This may include:
+For example, device provisioning may successfully allocate an IP address and configure the device before registration in another infrastructure system fails.
 
-- Retrieving the modified object through an API.
-- Reviewing the object through the system's administrative interface.
-- Verifying associated configuration or operational state.
-- Confirming that dependent services function as expected.
+The application must not incorrectly report complete success.
 
-### Cross-system operations
+Available operational feedback should support identification of completed, incomplete and uncertain activities.
 
-Operations involving multiple independent infrastructure systems should be tested for both successful and partially completed execution.
-
-Testing should verify that:
-
-- Dependencies between operational steps are handled correctly.
-- Completed changes can be identified.
-- Incomplete changes are reported.
-- Remaining manual actions can be determined.
-- Uncertain operation outcomes are handled appropriately.
-- Repeating an operation does not unnecessarily introduce duplicate objects or conflicting configuration.
-
-Refer to [Integrations](Integrations) for information about individual infrastructure systems.
+Refer to [Backup and recovery](Backup-and-recovery) for operational recovery procedures.
 
 ## Credential management testing
 
-Changes affecting credential management require particular consideration due to their security implications and impact on other application functionality.
+Changes affecting the Passbolt integration require validation of authentication, resource retrieval, cryptographic verification and runtime credential handling.
 
-Testing should cover applicable scenarios, including:
+### Online credential retrieval
 
-| Scenario | Expected behavior |
+| Test scenario | Expected result |
 |---|---|
-| Valid Passbolt authentication | Authentication completes successfully. |
-| Invalid authentication information | Authentication fails without exposing sensitive information. |
-| Missing private key | The missing prerequisite is identified. |
-| Invalid private key | Authentication does not proceed incorrectly. |
-| Multi-factor authentication required | The required authentication step is presented. |
-| Multi-factor authentication cancelled | The operation terminates or recovers appropriately. |
-| Missing credential resource | The missing resource is identified. |
-| Insufficient resource permissions | Unauthorized access is prevented. |
-| Invalid target system credentials | The authentication failure is reported appropriately. |
-| Passbolt unavailable | Applicable offline functionality is available when its prerequisites are fulfilled. |
-| Invalid offline credential data | Invalid data is not used as valid authentication information. |
+| Valid authentication | Required credentials are retrieved and validated. |
+| Invalid private key | Authentication is rejected. |
+| Incorrect passphrase | Authentication fails without exposing sensitive information. |
+| MFA required | The applicable TOTP authentication workflow is initiated. |
+| Invalid OTP | Authentication does not proceed without successful MFA. |
+| Invalid TLS trust | Online credential retrieval does not proceed. |
+| Unexpected server fingerprint | Cryptographic authentication is rejected. |
+| Invalid resource signature | Affected credential information is rejected. |
+| Missing required personal resource | The incomplete credential collection is rejected. |
+| Duplicate device identifier | The invalid credential collection is rejected. |
+| Supported v4 and v5 resource formats | Required metadata and secrets are processed correctly. |
+| JWT refresh | Authenticated session renewal functions correctly. |
+| User cancellation | The affected workflow terminates appropriately. |
+| Successful credential validation | The operational credential cache is updated. |
+| Unsuccessful credential validation | Invalid credentials do not replace the operational cache. |
 
-Testing must also verify that credentials, authentication tokens and cryptographic material are not unnecessarily exposed through logs, temporary files or error messages.
+### Offline credential retrieval
 
-Refer to [Credential management](Credential-management).
+| Test scenario | Expected result |
+|---|---|
+| Passbolt connectivity check fails | Explicit offline retrieval is offered. |
+| Online authentication fails | Offline retrieval is not initiated automatically. |
+| Valid offline export | Device credentials are loaded and personal credentials are requested. |
+| Invalid JSON | The export is rejected. |
+| Missing required device data | The incomplete credential collection is rejected. |
+| Invalid personal credentials structure | Validation fails. |
+| User cancellation | Offline retrieval terminates. |
+| Successful offline validation | The completed credential collection becomes available. |
+
+Offline tests must use appropriately protected test exports.
+
+Structural validation must not be interpreted as verification of credential freshness or cryptographic authenticity.
+
+### Dedicated integration testing
+
+The `pb2_test()` function provides dedicated Passbolt integration testing.
+
+It supports authentication and resource listing, with optional extended credential retrieval.
+
+The function can assist in isolating Passbolt integration issues from ordinary device operations.
+
+Changes affecting authentication or resource processing should also be validated through representative operational workflows.
+
+Refer to [Credential management](Credential-management) for implementation details and known limitations.
 
 ## Authorization testing
 
-Application authorization must be verified when introducing new menu options or modifying existing permission requirements.
+Application-level authorization should be verified independently of target system authentication.
 
-Testing should cover:
+Testing should include:
 
-- Users with the required authorization.
-- Users without the required authorization.
+- Users with the required menu permissions.
+- Users without the required menu permissions.
 - Interactive menu execution.
-- Direct execution through script arguments.
-- Hidden menu functions.
-- Developer-restricted functionality.
+- Direct execution using script arguments.
+- Hidden menu options.
 - Operations requiring privileged credentials.
 
-The application must enforce applicable authorization requirements independently of whether an operation is visible in the main menu.
+Menu visibility must not be considered equivalent to authorization.
 
-Hidden functionality must not be treated as an authorization mechanism.
+Target system and credential resource permissions must remain independently enforced.
 
-Authorization enforced by target infrastructure systems must also be considered.
+Refer to [Information security](Information-security).
 
-## Configuration and file handling testing
+## Configuration and dependency testing
 
-Changes affecting configuration files or file handling should be tested using representative valid and invalid data.
+Changes affecting application configuration should verify:
 
-Testing should cover applicable scenarios, including:
+- Required file availability.
+- Valid JSON syntax.
+- Required configuration properties.
+- Expected data types.
+- Compatibility with existing user-specific settings.
+- Appropriate handling of missing or invalid values.
+- Compatibility between source code and shared configuration files.
 
-- Valid configuration files.
-- Missing configuration files.
-- Invalid JSON syntax.
-- Missing required properties.
-- Unexpected data types.
-- Incompatible configuration structures.
-- Insufficient file permissions.
-- Unavailable shared files.
-- Invalid operation-specific input files.
-- Existing output files.
-- Interrupted file writes.
-- User-specific configuration persistence.
+Changes affecting Python dependencies should verify application startup, affected package functionality and relevant regression scenarios.
 
-Changes to configuration structures should be tested together with the application version that consumes them.
+Automatic dependency maintenance may change the execution environment independently of an application release.
 
-Existing user-specific configuration should be preserved where practical.
-
-Refer to [Configuration files](Configuration-files).
-
-## Dependency testing
-
-Changes to Python dependencies or dependency management functionality should be tested before operational deployment.
-
-Testing should cover applicable scenarios, including:
-
-- Initial installation of required packages.
-- Execution with existing packages.
-- Installation of missing packages.
-- Package updates.
-- Unavailable package repositories.
-- Certificate trust issues.
-- Insufficient installation permissions.
-- Incompatible package versions.
-- Changes to transitive dependencies.
-
-Dependency changes should also be evaluated against the application functions that use the affected packages.
-
-Successful package installation does not establish functional compatibility.
+Refer to [Configuration files](Configuration-files) and [Release management](Release-management).
 
 ## Regression testing
 
-Regression testing verifies that changes do not negatively affect existing functionality.
+Regression testing verifies that existing functionality remains operational after changes.
 
-The scope of regression testing should consider:
+Changes to shared functions require particular attention because they may affect multiple otherwise unrelated menu operations.
 
-- Modified functions.
-- Functions that depend on the modified functionality.
-- Shared utility functions.
-- Shared configuration structures.
-- Authentication and credential management.
-- Application initialization.
-- Existing menu options.
-- External system integrations.
-
-Changes to shared functions may require broader regression testing than changes isolated to individual menu operations.
-
-### Core regression scenarios
-
-The following areas should be considered when preparing regression tests:
+The following areas provide a practical regression testing baseline.
 
 | Area | Verification |
 |---|---|
-| Application startup | Initialization completes with valid prerequisites. |
-| Dependency management | Required packages remain available and compatible. |
-| Configuration loading | Shared and user-specific configuration remains accessible. |
-| Credential management | Required authentication and credential retrieval function correctly. |
-| Main menu | Available operations are discovered and displayed correctly. |
-| Authorization | Unauthorized operations cannot be executed. |
-| Direct execution | Valid menu arguments initiate the intended operations. |
-| Serial communication | Supported serial connections function correctly. |
-| SSH communication | Supported SSH connections function correctly. |
-| Session management | Sessions and tabs remain in an appropriate state. |
-| Infrastructure integrations | Representative API operations function correctly. |
+| Application startup | Initialization and prerequisite checks complete successfully. |
+| Main menu | Available operations are presented correctly. |
+| Direct execution | Authorized operations can be initiated through script arguments. |
+| Credential retrieval | Required personal and shared credentials remain available. |
+| Device identification | Representative device models are identified correctly. |
+| Terminal communication | Commands and responses are processed correctly. |
+| Interface configuration | Representative standardized configuration remains correct. |
+| Infrastructure integrations | Representative API operations remain functional. |
 | Error handling | Expected failures are handled predictably. |
+| Session management | Sessions and tabs remain in an appropriate state. |
 
-Additional regression scenarios should be selected according to the scope and potential impact of the change.
+Additional regression scenarios should be selected according to the affected functionality.
+
+For example, a change to `crt_sendline()` may require testing several device operations, while a change to an isolated input validation function may require a more limited test scope.
+
+Previously corrected defects should be considered when selecting regression scenarios.
 
 ## Compatibility testing
 
-Compatibility testing verifies that application functionality remains operational across supported environments.
+Testing should consider representative combinations of the components affected by a change.
 
-The following compatibility dimensions should be considered:
-
-| Dimension | Examples |
+| Component | Compatibility considerations |
 |---|---|
-| Operating system | Supported Windows environments. |
-| SecureCRT | Supported application versions and scripting behavior. |
-| Python | Supported Python versions and language features. |
-| Python dependencies | Package versions and dependency compatibility. |
-| Network devices | Supported device models and hardware characteristics. |
-| Network operating systems | Supported software versions and CLI behavior. |
+| Windows | Local execution environment. |
+| SecureCRT | Python scripting and terminal behavior. |
+| Python | Language features and runtime behavior. |
+| Python packages | Package interfaces and dependencies. |
+| GnuPG | Passbolt authentication and cryptographic operations. |
+| Cisco devices | Hardware capabilities and model definitions. |
+| Cisco IOS and IOS XE | CLI behavior and firmware management. |
 | Connection types | Serial console and SSH. |
-| Infrastructure systems | Deployed software versions and API behavior. |
-| Authentication | Supported authentication and authorization mechanisms. |
-| Configuration | Compatible configuration structures and data types. |
+| Infrastructure systems | API behavior and authentication. |
+| Configuration files | Structures, properties and data types. |
 
-Testing every possible combination may not be practical.
+Testing every possible combination is not necessarily practical.
 
-Representative combinations should be selected based on operational usage, known compatibility differences and the scope of the change.
+Representative combinations should be selected based on operational usage, known compatibility differences and the potential impact of the change.
 
-Known compatibility limitations should be documented.
+Refer to [Requirements](Requirements) and [Supported devices](Supported-devices).
 
 ## Negative testing
 
-Negative testing verifies application behavior when expected prerequisites are not fulfilled or unexpected conditions occur.
-
-Examples include:
+Negative testing verifies application behavior when expected conditions are not fulfilled.
 
 | Test condition | Expected behavior |
 |---|---|
-| Invalid user input | Input is rejected before inappropriate changes are initiated. |
-| User cancellation | The operation terminates appropriately. |
-| Missing configuration | The missing prerequisite is identified. |
-| Unsupported device | The operation does not proceed with unsupported assumptions. |
-| Unreachable device | The connection failure is handled appropriately. |
-| Invalid credentials | Authentication failure is reported without exposing credentials. |
-| Insufficient permissions | Unauthorized operations are prevented. |
-| Unexpected API response | Invalid response data is not processed as valid data. |
-| Connection timeout | The operation terminates or recovers within an appropriate time. |
-| Partial execution | Completed and incomplete changes can be identified. |
-| Unexpected terminal output | The application does not incorrectly report successful execution. |
+| Invalid user input | Reject inappropriate input before configuration changes are initiated. |
+| User cancellation | Terminate the affected workflow appropriately. |
+| Missing configuration file | Identify the missing prerequisite. |
+| Invalid configuration data | Reject or report the affected configuration. |
+| Unknown device model | Prevent unsupported model-dependent operations. |
+| Unreachable device | Handle the connectivity failure appropriately. |
+| Invalid credentials | Report authentication failure without exposing credentials. |
+| Insufficient permissions | Prevent unauthorized execution. |
+| Unexpected API response | Do not process invalid responses as valid data. |
+| Connection timeout | Terminate or recover within an appropriate time. |
+| Unexpected terminal output | Do not incorrectly report successful execution. |
+| Partial execution | Provide information supporting operational recovery. |
 
-Negative testing should be designed to avoid unnecessary impact on production infrastructure.
+Negative testing should be performed without introducing unnecessary operational disruption or account lockouts.
 
 ## Security testing
 
-Security-related functionality should be evaluated throughout development and testing.
+Security-related changes should be evaluated through both static analysis and functional testing.
 
-Testing should consider:
+Particular attention should be given to:
 
 - Authentication and authorization.
 - Separation of standard and privileged accounts.
-- Certificate validation.
-- Handling of sensitive information.
-- Protection of cryptographic material.
-- Input validation.
-- Secure file handling.
+- TLS and cryptographic verification.
+- Input validation and command construction.
+- Handling of credentials and private keys.
 - Logging and diagnostic output.
-- Third-party dependency risks.
-- Prevention of unintended command execution.
+- Temporary file handling.
+- Offline credential processing.
 - Behavior when security-related prerequisites are not fulfilled.
 
-Static security analysis should be complemented by functional verification of security-related behavior.
+Production credentials and sensitive infrastructure information should not be used in test data unless necessary and appropriately protected.
 
-Test data should not contain production credentials or other sensitive information unless explicitly required and appropriately protected.
+Static security analysis does not independently establish that the application is free from vulnerabilities.
+
+Refer to [Information security](Information-security).
 
 ## Risk-based testing
 
-Testing requirements should be proportionate to the potential operational impact of the change.
+The extent of testing should reflect the potential operational consequences of incorrect behavior.
 
-| Risk level | Examples | Recommended testing |
+| Change impact | Examples | Recommended validation |
 |---|---|---|
 | Low | Documentation, comments and minor presentation changes. | Review and applicable static analysis. |
-| Moderate | Input validation, isolated utility functions and individual read-only operations. | Static analysis, targeted functional testing and relevant regression testing. |
-| High | Authentication, shared communication functions, API write operations and device configuration. | Static analysis, functional testing, regression testing and applicable compatibility or security testing. |
-| Critical | Destructive operations, bulk configuration changes and changes affecting multiple infrastructure systems. | Comprehensive testing, representative operational validation and verified recovery procedures. |
+| Moderate | Input validation, isolated utility functions and read-only operations. | Static analysis and targeted functional testing. |
+| High | Shared functions, authentication, API write operations and device configuration. | Static analysis, functional testing and relevant regression testing. |
+| Critical | Factory default, firmware management, bulk configuration and multi-system operations. | Comprehensive functional validation and verified recovery capabilities. |
 
-Risk classification should consider the actual consequences of incorrect behavior rather than the number of source code lines modified.
+These classifications provide guidance rather than a separate formal approval process.
 
-A minor change to a shared function may have a significant operational impact.
+A small source code change may require extensive testing when it affects widely used functionality.
 
 ## Test environments
 
-Testing should preferably be performed using non-production infrastructure or an environment specifically approved for testing.
+Testing should preferably use non-production infrastructure or an environment specifically approved for testing.
 
-A representative test environment may include:
+Representative test environments may include:
 
-- Supported network device models.
+- Supported network devices.
 - Serial console and SSH connectivity.
-- Representative network operating system versions.
+- Representative software versions.
 - Appropriate test accounts.
 - Representative configuration files.
 - Test objects in supporting infrastructure systems.
-- Non-sensitive test data.
 
-Where dedicated test environments are unavailable, testing in production must be carefully controlled and subject to applicable operational and change management requirements.
+Where dedicated test infrastructure is unavailable, production testing must be appropriately controlled.
 
-### Production testing
-
-Production testing should only be performed when justified and appropriately controlled.
-
-Before testing in production:
-
-- Evaluate the potential operational impact.
-- Identify affected devices and services.
-- Obtain required authorization.
-- Define the expected result.
-- Establish appropriate recovery procedures.
-- Limit the scope of the test.
-- Ensure that applicable change management requirements have been fulfilled.
+The potential operational impact, affected systems, required authorization and recovery capabilities must be considered before execution.
 
 Production infrastructure must not be used for uncontrolled experimentation.
 
 ## Test documentation
 
-Significant test activities should be documented to support traceability, knowledge transfer and future regression testing.
+Significant test activities should be documented sufficiently to support troubleshooting, knowledge transfer and future regression testing.
 
-A test record should contain applicable information from the following table:
+Documentation should be proportionate to the scope of the change.
+
+A practical test record may contain:
 
 | Field | Description |
 |---|---|
-| Test identifier | Unique reference to the test. |
-| Application version | Version or revision being tested. |
-| Test date | Date of execution. |
-| Tester | Person performing the test. |
-| Test objective | Functionality or behavior being verified. |
-| Menu option | Affected operation, where applicable. |
-| Environment | Relevant execution and infrastructure environment. |
-| Device model | Affected network device model. |
-| Software version | Relevant device or infrastructure software version. |
-| Prerequisites | Conditions required before execution. |
-| Test procedure | Steps performed during testing. |
-| Expected result | Intended behavior or operational outcome. |
-| Actual result | Observed behavior or operational outcome. |
-| Status | Test result classification. |
-| Evidence | Relevant and appropriately sanitized diagnostic information. |
-| Remarks | Identified limitations, deviations or follow-up actions. |
+| Application version | Version or Git revision being tested. |
+| Test date and tester | When and by whom the test was performed. |
+| Functionality | Affected function or menu operation. |
+| Environment | Relevant device, software and connection characteristics. |
+| Test scenario | Behavior being verified. |
+| Expected result | Intended outcome. |
+| Actual result | Observed outcome. |
+| Status | Passed, Failed, Blocked or Not tested. |
+| Remarks | Relevant findings, limitations or follow-up actions. |
 
-### Test status
+Sensitive diagnostic information must be sanitized before inclusion in externally accessible documentation or repositories.
 
-The following test status classifications should be used:
+Routine development changes do not necessarily require separate formal test records.
 
-| Status | Description |
-|---|---|
-| Pass | The expected result has been verified. |
-| Fail | The actual result differs from the expected result. |
-| Blocked | Testing cannot be completed due to an unavailable prerequisite or dependency. |
-| Not tested | The test has not been performed. |
-| Not applicable | The test is not relevant to the evaluated change. |
+Significant compatibility changes, security-related changes and corrected operational defects benefit from retained validation information.
 
-A test must not be classified as successful when the actual operational outcome has not been verified.
+## Validation checklist
 
-## Release validation
+The following checklist should be adapted to the scope and operational impact of the change.
 
-Before a new application version is released, the relevant validation activities should be completed.
+- [ ] Applicable Pylint, Mypy and Bandit analysis completed.
+- [ ] Identified static analysis findings resolved or justified.
+- [ ] Modified functionality tested in the appropriate execution environment.
+- [ ] Expected operational outcome independently verified where applicable.
+- [ ] Relevant error and cancellation scenarios tested.
+- [ ] Dependent functionality considered.
+- [ ] Required regression testing completed.
+- [ ] Applicable compatibility and security considerations evaluated.
+- [ ] Recovery capabilities verified for high-impact operations.
+- [ ] Outstanding findings and limitations documented.
 
-The following checklist should be considered:
-
-- [ ] Applicable static code analysis has been performed.
-- [ ] Identified findings have been resolved or justified.
-- [ ] Modified functionality has been functionally tested.
-- [ ] Relevant regression testing has been completed.
-- [ ] Compatibility implications have been evaluated.
-- [ ] Security implications have been evaluated.
-- [ ] Configuration changes have been validated.
-- [ ] Dependency changes have been validated.
-- [ ] Expected failure scenarios have been considered.
-- [ ] Operational outcomes have been verified.
-- [ ] Known limitations and outstanding issues have been documented.
-- [ ] Appropriate recovery procedures are available.
-- [ ] Relevant documentation has been updated.
-- [ ] Application version information has been updated.
-
-Unresolved findings and incomplete testing should be evaluated according to their potential operational impact before release.
-
-Release decisions should be based on available evidence rather than the absence of reported errors.
-
-Refer to [Release management](Release-management).
+Release preparation and distribution are described in [Release management](Release-management).
 
 ## Continuous improvement
 
-Testing practices should evolve alongside the application.
+Operational defects, compatibility issues, unsuccessful operations and user feedback should be used to improve future testing.
 
-Identified defects, operational incidents and compatibility issues should be evaluated to determine whether additional test scenarios are required.
+Where practical, corrected defects should be converted into repeatable regression scenarios.
 
-Where practical, previously identified defects should be represented by regression tests to reduce the risk of recurrence.
+Testing practices should evolve with the application without introducing unnecessary administrative or architectural complexity.
 
-Testing procedures should remain proportionate, maintainable and aligned with the application's operational requirements.
-
-The objective is not to maximize the number of tests, but to provide sufficient confidence in the application's operational reliability, security and compatibility.
+The objective is reliable operational behavior rather than compliance with a particular testing framework.
