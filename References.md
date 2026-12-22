@@ -17,7 +17,7 @@ The built-in documentation should be considered the primary reference for Secure
 
 ### Cisco Identity Services Engine (ISE)
 
-- [External RESTful Services (ERS) Online SDK – Internal](https://ise-pan-01.infra.local:9060/ers/sdk)
+- [External RESTful Services (ERS) Online SDK – Internal](https://<primary-pan>/primary-pan>:9060/ers/sdk)
 - [Monitoring REST API – Session Management](https://developer.cisco.com/docs/identity-services-engine/3.0/#!using-api-calls-for-session-management/session-counter-api-calls)
 
 ### Cisco Catalyst Center (formerly DNA Center)
@@ -26,7 +26,7 @@ The built-in documentation should be considered the primary reference for Secure
 
 ### Cisco Firepower Management Center (FMC)
 
-- [REST API Explorer – Internal](https://firepower.infra.local/api/api-explorer)
+- [REST API Explorer – Internal](https://<FMC></FMC>/api/api-explorer)
 
 ### SolarWinds
 
