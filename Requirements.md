@@ -1,8 +1,6 @@
 - You must use OneDrive to sync the Network Group's files locally
 - You must have followed the instructions under "Install"
 - Execute the script from SecureCRT version 9.7
-- Python
-- GnuPG
 - Install 64-bit version of both SecureCRT, GnuPG and Python!
 - Operating system must be Windows
 - Supported USB serial adapters are from manufacturers "Cisco", "Prolific", "FTDI" and "ATEN"
