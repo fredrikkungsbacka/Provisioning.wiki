@@ -26,32 +26,17 @@ Refer to [Configuration files](Configuration-files) for additional information.
 
 ### VanDyke SecureCRT
 
-SecureCRT provides the primary execution environment for the application and its communication with network devices.
+SecureCRT provides the application's execution environment and network device communication capabilities through its native scripting API.
 
-**Functionality**
+The integration supports:
 
-- Python script execution.
-- Serial console communication.
-- SSH connectivity.
-- Terminal input and output processing.
+- Serial console and SSH connectivity.
+- Terminal command execution and response processing.
 - Session and tab management.
-- Automated CLI command execution.
 - Session logging.
-- Integration with Session Manager and the Button Bar.
+- Interactive and direct script execution.
 
-**Integration method**
-
-The application uses the native SecureCRT scripting API and its runtime objects.
-
-SecureCRT-specific communication mechanisms are used to synchronize command execution, process device responses and accommodate differences between supported network devices.
-
-**Operational considerations**
-
-Reliable terminal communication depends on appropriate synchronization, command timing and terminal buffer handling.
-
-Changes to SecureCRT, its scripting API or its configuration may affect application functionality.
-
-The SecureCRT scripting API is also a determining factor in the application's architectural design.
+Refer to [Architecture](Architecture) for SecureCRT-specific architectural decisions and terminal communication mechanisms.
 
 ## Infrastructure systems
 
@@ -242,46 +227,29 @@ Operations modifying firewall-related configuration must be evaluated with parti
 
 ### Passbolt
 
-Passbolt provides centralized management of credentials and cryptographic material used by the application.
+Passbolt provides centralized retrieval of personal and shared authentication credentials.
 
-**Functionality**
+The integration uses the Passbolt API, OpenPGP and GnuPG to support authenticated and cryptographically verified credential retrieval.
 
-- User authentication.
-- Retrieval of personal credential resources.
-- Retrieval of shared credential resources.
-- Support for standard and privileged accounts.
-- Multi-factor authentication where required.
-- Support for offline credential access through application-managed offline data.
+Supported functionality includes:
 
-**Integration method**
+- Personal and shared credential retrieval.
+- Multi-factor authentication.
+- Runtime credential caching.
+- Shared resource export.
+- Offline credential access.
 
-Communication is performed through the Passbolt REST API.
-
-Cryptographic operations are performed using GnuPG and associated Python packages.
-
-The application uses the user's exported private key as part of the authentication process.
-
-**Requirements**
-
-- A valid Passbolt account.
-- A valid exported private key.
-- Appropriate permissions to access required credential resources.
-- Access to the applicable Passbolt API functionality.
-- Ability to complete multi-factor authentication where required.
-
-**Operational considerations**
-
-Passbolt is a central dependency for operations requiring credentials managed by the application.
-
-Offline credential access provides an alternative when connectivity to Passbolt is unavailable, subject to the availability and validity of the required offline data.
-
-Changes to Passbolt authentication mechanisms, API behavior, resource structures or cryptographic requirements may affect application functionality.
-
-Credentials and cryptographic material must be protected throughout their lifecycle.
-
-Refer to [Installation](Installation) and [Requirements](Requirements) for configuration instructions and prerequisites.
+Refer to [Credential management](Credential-management) for authentication workflows, resource formats, cryptographic verification and implementation details.
 
 ## Integration management
+
+Infrastructure integrations may be affected by changes to external APIs, authentication mechanisms, permissions and software versions independently of application releases.
+
+Integration-specific functionality should be maintained through dedicated and reusable functions.
+
+Changes to an integration must consider affected operational workflows and compatibility requirements.
+
+Refer to [Architecture](Architecture), [Testing and validation](Testing-and-validation) and [Information security](Information-security).
 
 ### Authentication and authorization
 
