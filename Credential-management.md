@@ -4,538 +4,455 @@
 
 The Cisco Provisioning Script uses Passbolt as its centralized credential management platform.
 
-Credential management is designed to provide controlled access to authentication information required by operational workflows while minimizing unnecessary storage, duplication and exposure of sensitive information.
+The integration provides authenticated retrieval of personal and shared credentials required for administrative operations against network devices and supporting infrastructure systems.
 
-The credential management architecture supports:
+The application implements Passbolt API communication, OpenPGP authentication, cryptographic verification, multi-factor authentication, resource decryption, credential validation and runtime caching.
 
-- Centralized credential storage.
-- Personal and shared credential resources.
-- Separation of standard and privileged accounts.
-- OpenPGP-based authentication and decryption.
-- Multi-factor authentication.
-- Credential retrieval through the Passbolt API.
-- Runtime credential caching.
-- Controlled offline credential access.
-- Export of shared credential resources for operational continuity.
+Limited offline credential access is available when connectivity to Passbolt cannot be established.
 
-Credential management is logically separated from the operational functions that use authentication information.
+This document is the authoritative documentation source for the application's credential management implementation.
 
-## Design principles
-
-The following principles apply to credential management:
-
-- Credentials must not be embedded in the Python source code.
-- Passbolt is the authoritative source of centrally managed credentials.
-- Personal and shared credentials must be logically separated.
-- Standard and privileged accounts must be maintained separately.
-- Credentials should only be retrieved when required.
-- Authentication information must be validated before use.
-- Sensitive information must not be unnecessarily retained.
-- Authentication failures must not result in insecure fallback behavior.
-- Offline credential access must require a deliberate user action.
-- Credential handling must support operational continuity without unnecessarily compromising information security.
+Refer to [Information security](Information-security) for applicable security requirements and risks.
 
 ## Credential architecture
 
-The application distinguishes between the following categories of authentication information:
+Credential management consists of the following components.
 
-| Category | Purpose |
+| Component | Purpose |
 |---|---|
-| Passbolt identity | Identification of the individual Passbolt user. |
-| Passbolt private key | Cryptographic authentication and decryption. |
-| Private key passphrase | Protection and unlocking of the user's private key. |
-| Multi-factor authentication | Additional authentication required by Passbolt. |
-| Personal credentials | Individual authentication information for supporting infrastructure systems. |
-| Shared credentials | Authentication information associated with network devices and operational functionality. |
-| Authentication tokens | Temporary authorization for communication with the Passbolt API. |
+| Passbolt | Centralized credential storage and resource authorization. |
+| Passbolt API | Authentication and resource retrieval. |
+| OpenPGP | Cryptographic authentication, encryption and signature verification. |
+| GnuPG | OpenPGP implementation. |
+| `python-gnupg` | Python interface to GnuPG. |
+| `requests` | HTTPS communication and API session management. |
+| `settings.json` | Shared Passbolt integration configuration. |
+| `personalsettings.json` | User-specific identity and application settings. |
+| Exported private key | User-specific cryptographic authentication and decryption. |
+| Runtime credential cache | Temporary availability of validated credentials. |
+| Offline credential export | Alternative source of shared device credentials. |
 
-These categories have different security requirements and must not be treated as interchangeable.
+Credentials must not be embedded in the Python source code or ordinary application configuration files.
 
-## Passbolt prerequisites
+## Prerequisites
 
-Before using Passbolt-related functionality, the following prerequisites must be fulfilled:
+Online credential retrieval requires:
 
-- A valid Passbolt user account.
-- Access to the required personal and shared resources.
-- An exported Passbolt private key.
+- Access to the configured Passbolt server.
+- A valid Passbolt account.
+- An exported OpenPGP private key.
 - The corresponding private key passphrase.
-- Access to the configured multi-factor authentication mechanism, where required.
-- A supported GnuPG installation.
-- Network connectivity to Passbolt.
-- Valid TLS certificate trust.
+- Access to required personal and shared resources.
+- Multi-factor authentication where required.
+- A functional GnuPG installation.
+- Valid TLS and cryptographic trust configuration.
 
-Refer to [Installation](Installation) and [Requirements](Requirements).
+Refer to [Installation](Installation) for workstation preparation and private key export instructions.
 
 ## Personal credentials
 
-Each user must maintain four personal credential resources in Passbolt.
+The application requires four personal Passbolt resources.
 
 These resources must be created within the user's private workspace.
 
-### Required resources
-
-| Resource name | Purpose |
-|---|---|
-| `AD User` | Standard Active Directory account. |
-| `AD Admin` | Privileged Active Directory account. |
-| `ISE User` | Standard Cisco ISE account. |
-| `ISE Admin` | Privileged Cisco ISE account. |
+| Resource name | Purpose | Runtime identifier |
+|---|---|---|
+| `AD User` | Standard Active Directory authentication. | `ad_user` |
+| `AD Admin` | Privileged Active Directory authentication. | `ad_admin` |
+| `ISE User` | Standard Cisco ISE authentication. | `ise_user` |
+| `ISE Admin` | Privileged Cisco ISE authentication. | `ise_admin` |
 
 Resource names must match the expected names exactly.
 
-Each resource must contain the username and password associated with the corresponding account.
+Each personal resource must contain a valid username and password.
 
-The application identifies these resources by their names and personal resource classification.
+The application identifies personal resources using both their names and personal resource attributes. A shared resource with an equivalent name must not be considered a replacement for a required personal resource.
 
-Unrelated personal resources are not used as provisioning credentials.
+Standard and privileged credentials are maintained separately to support least privilege and separation of administrative identities.
 
-### Account separation
+### Password maintenance
 
-Standard and privileged accounts are maintained separately to support least privilege and controlled administrative access.
+When an Active Directory or Cisco ISE password is changed, the corresponding Passbolt resource must be updated.
 
-Operational functions should use the credential category appropriate to their intended purpose.
+The application uses available credential modification information to provide password maintenance reminders.
 
-Privileged credentials should only be used when the operation requires administrative permissions.
+These reminders do not independently establish the actual password age or validity within the target system.
 
-The availability of privileged credentials does not itself authorize a user to perform a privileged operation.
+Changing a password stored in a Passbolt resource does not require exporting the user's OpenPGP private key again.
 
-### Credential maintenance
+Changes to the Passbolt private key or its protection may require a new key export.
 
-Users are responsible for ensuring that their personal credential resources remain accurate and current.
+## Shared device credentials
 
-When an Active Directory or Cisco ISE password is changed, the corresponding Passbolt resource must also be updated.
+Shared device credentials are maintained in a designated Passbolt folder.
 
-The application evaluates available credential modification information and may display a reminder concerning password maintenance.
+The folder is identified through the `folder_id` property in the `passbolt` section of `settings.json`.
 
-> [!IMPORTANT]
-> Changing a password in an external infrastructure system does not automatically update the corresponding resource in Passbolt.
-
-Outdated credential resources may cause authentication failures and potentially contribute to account lockouts.
-
-## Shared credentials
-
-Shared credentials provide authentication information required by operational workflows and network device management.
-
-The application retrieves device-related credentials from a designated Passbolt folder.
-
-The folder identifier is maintained in the application's environment-specific configuration.
+The application uses the configured folder identifier rather than relying exclusively on the folder's display name.
 
 ### Resource identification
 
-Device credential resources are identified through a combination of:
+The resource description is used as the application-specific identifier for shared device credentials.
 
-- Membership in the configured Passbolt folder.
-- Resource metadata.
-- A description-based credential identifier.
+The identifier is obtained from the decrypted secret description where available, otherwise from the resource metadata.
 
-The description identifier is used to associate the credential with its intended application functionality.
+Device credential identifiers must be unique within the configured credential collection.
 
-Description identifiers must therefore be unique within the configured device credential collection.
+Resources without a required description identifier or with duplicate identifiers are rejected.
 
-Duplicate identifiers are rejected to prevent ambiguous credential selection.
+### Credential formats
 
-### Credential types
+Shared device credentials may contain either a username and password or a password without an associated username.
 
-Shared credentials may contain different types of authentication information.
-
-| Type | Description |
+| Credential format | Typical purpose |
 |---|---|
-| Username and password | Authentication information associated with a specific account. |
-| Password-only secret | Authentication information that does not require an associated username. |
+| Username and password | Authentication requiring an explicit account identity. |
+| Password only | Shared secrets or authentication mechanisms without an associated username. |
 
-The application converts retrieved resources into an internal credential structure appropriate to their intended use.
+The application normalizes these formats into the runtime credential structure expected by operational functions.
 
-The structure and naming of shared resources must remain consistent with the requirements of the operational functions that consume them.
+Password-only resources must not be assigned arbitrary usernames solely to satisfy a configuration convention.
 
-Changes to shared resource identifiers should be coordinated with corresponding application changes.
+## User identity management
 
-## Passbolt identity management
+Passbolt identifies users through UUIDs.
 
-The application maintains the user's Passbolt identity separately from authentication secrets.
+The application resolves the Passbolt user identity during authentication and retains relevant identity information in `personalsettings.json`.
 
-The Passbolt user identifier is resolved during authentication and may be retained in `personalsettings.json` for subsequent use.
+This reduces the need for users to manually retrieve and configure their Passbolt UUID.
 
-This reduces the need for repeated manual identification.
+Persisted identity information is distinct from authentication credentials and does not independently establish successful authentication.
 
-The stored user identifier is not a substitute for authentication.
-
-Access to Passbolt still requires successful cryptographic authentication and any additional authentication required by the server.
-
-User-specific identity information must not be included in the shared application distribution.
-
-Refer to [Configuration files](Configuration-files).
+Changes to the Passbolt account or private key may require identity information to be resolved again.
 
 ## Private key management
 
-Passbolt authentication and credential decryption depend on the user's OpenPGP private key.
+The application requires access to the user's exported OpenPGP private key.
 
-The private key must be exported from Passbolt and made available to the application according to the installation instructions.
+The private key is used for cryptographic authentication and decryption of credential information.
 
-### Private key protection
+The corresponding passphrase is requested during authentication.
 
-The exported private key is sensitive cryptographic material.
+The private key must remain associated with the intended Passbolt user identity.
 
-The following principles apply:
+### Temporary GnuPG environment
 
-- Store the private key in an appropriately protected user-specific location.
-- Do not include private keys in shared application files.
-- Do not distribute private keys to other users.
-- Do not upload private keys to source code repositories.
-- Do not store the private key passphrase together with the private key in an unprotected form.
-- Replace exported key material when the corresponding Passbolt key changes.
-- Remove obsolete key copies in accordance with applicable information security requirements.
+The application creates an isolated temporary GnuPG environment for Passbolt operations.
 
-Possession of the private key and its corresponding passphrase may enable access to sensitive credential information.
+This avoids unnecessary dependencies on the user's ordinary GnuPG keyring.
 
-### Private key updates
+Relevant cryptographic keys are imported into the temporary environment as required.
 
-The exported private key must remain consistent with the user's current Passbolt cryptographic identity.
+The GnuPG configuration disables automatic key retrieval and automatic key import. Required keys are instead obtained through the application's controlled Passbolt workflow.
 
-A new export may be required following:
+The temporary environment is cleaned up when the authentication and resource retrieval workflow finishes.
 
-- Private key replacement.
-- Account recovery.
-- Changes to private key protection.
-- Changes affecting the exported key material.
+Temporary file cleanup must not be interpreted as guaranteed secure erasure of cryptographic material.
 
-Refer to [Installation](Installation) for the private key export procedure.
+## Online authentication
 
-## GnuPG integration
-
-The application uses GnuPG through the `python-gnupg` package to perform OpenPGP operations.
-
-GnuPG provides functionality required for:
-
-- Private key import.
-- Public key import.
-- Cryptographic authentication.
-- Encryption.
-- Decryption.
-- Signature verification.
-- Key fingerprint verification.
-
-### GnuPG compatibility
-
-The application verifies that the installed GnuPG version meets its minimum supported version requirement.
-
-An unsupported GnuPG installation prevents the affected Passbolt authentication workflow from proceeding.
-
-Changes to GnuPG or its Python integration must be evaluated through representative functional and security testing.
-
-### Temporary keyring
-
-The application creates a temporary GnuPG home directory for Passbolt-related cryptographic operations.
-
-Required keys are imported into this temporary environment.
-
-This approach provides separation from the user's ordinary GnuPG keyring and reduces unintended persistent changes to the workstation's cryptographic environment.
-
-Automatic retrieval and import of external OpenPGP keys are disabled.
-
-Required public keys are retrieved and processed through the application's controlled Passbolt integration.
-
-### Cleanup
-
-The temporary GnuPG environment is intended to be removed when the Passbolt authentication session is closed.
-
-Cleanup mechanisms are also registered for application termination.
-
-Unexpected process termination or operating system failures may prevent normal cleanup.
-
-Temporary keyring handling must therefore not be considered a guarantee that cryptographic material can never remain on disk.
-
-## Passbolt authentication
-
-The application uses the Passbolt API and OpenPGP-based authentication mechanisms to establish an authenticated session.
-
-Authentication is performed when credential-related functionality requires access to Passbolt.
+The application implements the Passbolt OpenPGP-based JWT authentication workflow.
 
 ### Authentication sequence
 
-The authentication process includes the following activities:
+The authentication process includes:
 
-1. Verify the Passbolt configuration.
-2. Verify connectivity and TLS certificate trust.
-3. Identify the user's exported private key.
-4. Request the private key passphrase.
-5. Initialize a temporary GnuPG environment.
-6. Import the user's private key.
-7. Resolve the user's Passbolt identity.
-8. Retrieve and verify the Passbolt server's public key.
-9. Perform the cryptographic authentication exchange.
-10. Establish an authenticated API session.
+1. Verify connectivity and TLS trust.
+2. Initialize the HTTPS session.
+3. Initialize the temporary GnuPG environment.
+4. Import the user's private key.
+5. Resolve the Passbolt user identity.
+6. Retrieve and verify the Passbolt server's public key.
+7. Generate and encrypt the authentication challenge.
+8. Submit the authentication request.
+9. Decrypt and validate the authentication response.
+10. Establish the authenticated JWT session.
 11. Complete multi-factor authentication where required.
-12. Retrieve the required credential resources.
-13. Validate the retrieved credential collection.
-14. Make the validated credentials available to operational functions.
+12. Save validated user identity information.
+13. Retrieve required credential resources.
 
-Authentication must complete successfully before retrieved credentials are accepted for operational use.
+Authentication must complete successfully before credential resources are accepted.
 
-### Server identity verification
+### TLS verification
 
-The application verifies the Passbolt server's identity through multiple mechanisms.
+The application requires TLS certificate verification for normal Passbolt integration.
 
-These include:
+The `verifycert` setting must be enabled.
 
-- HTTPS communication.
-- TLS certificate verification.
-- Validation of the configured server key fingerprint.
-- Cryptographic verification during the authentication exchange.
+The configured certificate authority information is used when establishing trust in the HTTPS connection.
 
-TLS certificate verification must be enabled.
+TLS verification and OpenPGP verification serve different purposes and must not be considered interchangeable.
 
-The Passbolt server's OpenPGP key must match the expected fingerprint maintained in the application configuration.
+| Verification | Purpose |
+|---|---|
+| TLS certificate verification | Establish trust in the HTTPS connection. |
+| Server OpenPGP fingerprint verification | Establish trust in the Passbolt cryptographic identity. |
+| Authentication challenge verification | Associate the authentication response with the initiated request. |
+| Resource signature verification | Verify the expected cryptographic signer of retrieved information. |
 
-Unexpected changes to the server's cryptographic identity must be investigated before the configured trust information is updated.
+### Multi-factor authentication
 
-### TLS certificate verification
+The application supports time-based one-time password authentication (TOTP).
 
-The application does not permit the normal Passbolt credential retrieval workflow to proceed with TLS certificate verification disabled.
+When Passbolt indicates that TOTP authentication is required, the application requests an OTP from the user.
 
-The configured certificate trust information must be valid and appropriate for the intended Passbolt server.
+The passphrase and OTP are entered through masked input dialogs.
 
-Connectivity and certificate validation failures must be investigated rather than resolved by disabling verification.
+Authentication prompts permit a limited number of attempts.
 
-## Multi-factor authentication
+Cancellation or unsuccessful authentication terminates the credential retrieval workflow.
 
-The application supports additional authentication requirements imposed by Passbolt.
+Support for TOTP must not be interpreted as support for every multi-factor authentication provider available in Passbolt.
 
-Where time-based one-time password authentication is required, the user is prompted to provide a valid TOTP code.
+## Session and token management
 
-The authentication code is used to complete the required authentication step.
+Authenticated API communication uses JSON Web Tokens (JWTs).
 
-The following principles apply:
+The application manages access and refresh tokens within the authentication workflow.
 
-- Multi-factor authentication requirements must not be bypassed.
-- Authentication codes must not be retained unnecessarily.
-- Authentication failures must be reported appropriately.
-- User cancellation must terminate the affected authentication workflow.
-- Authentication attempts must remain consistent with the requirements imposed by Passbolt.
+The access token is used for authenticated API requests. The refresh token supports renewal of the authenticated session when required.
 
-Successful cryptographic authentication does not necessarily establish that all additional authentication requirements have been fulfilled.
+Authentication-related state is maintained separately from the validated runtime credential collection.
 
-## API session management
+Completion of Passbolt resource retrieval does not require an authenticated Passbolt API session to remain active throughout subsequent device operations.
 
-The Passbolt integration uses authenticated API communication to retrieve resource information and encrypted credential data.
+Authentication state and temporary cryptographic resources are cleaned up through the integration's completion functions.
 
-Temporary access and refresh tokens are used to maintain the authenticated API session.
+Tokens and authentication-related values must not be included in diagnostic output.
 
-### Token management
+## Passbolt API compatibility
 
-The application supports renewal of authentication tokens when required.
+The application supports relevant resource formats used by Passbolt API v4 and v5.
 
-Token management should ensure that:
+Support is based on the implemented authentication, resource and metadata formats rather than a general assumption of compatibility with every Passbolt API endpoint.
 
-- Expired access tokens are not treated as valid.
-- Token renewal occurs through the intended authentication mechanism.
-- Unexpected authentication responses are rejected.
-- Authentication tokens are not unnecessarily exposed.
-- Tokens are not written to ordinary application logs.
+### Resource format differences
 
-### Session termination
+| Area | Traditional resource formats | Encrypted metadata formats |
+|---|---|---|
+| Resource name | Available through resource metadata. | May require metadata decryption. |
+| Username | Available through resource metadata. | May require metadata decryption. |
+| Description | Metadata or encrypted secret. | May require metadata or secret decryption. |
+| Password | Encrypted secret. | Encrypted secret. |
+| Metadata keys | Not required for unencrypted metadata. | User-specific or shared metadata keys. |
 
-Passbolt-related session resources should be released when they are no longer required.
+The application handles resources according to their actual structure.
 
-Session cleanup includes applicable HTTP session resources, temporary cryptographic environments and authentication state.
+This allows supported traditional and encrypted metadata resources to coexist within the same Passbolt environment.
 
-The lifecycle of the Passbolt API session is distinct from the lifecycle of credentials already retrieved into application memory.
+### Encrypted metadata
 
-Closing the Passbolt API session does not necessarily remove credentials from the application's runtime credential collection.
+Encrypted metadata is decrypted using the applicable user-specific or shared metadata key.
 
-## Passbolt resource compatibility
+The application validates the decrypted metadata structure, including the expected object type and resource type identifier.
 
-The application supports credential resources using Passbolt version 4 and version 5 resource formats.
+Only recognized descriptive properties are merged into the resource representation.
 
-The integration accommodates differences in resource representation, metadata handling and encrypted secret structures.
+Decrypted metadata must not overwrite authoritative server-provided properties such as:
 
-### Resource metadata
-
-Depending on the resource format, metadata may be available directly or require cryptographic decryption.
-
-Metadata may include information such as:
-
-- Resource name.
-- Username.
-- Description.
-- Resource type.
-- Folder association.
 - Resource identifiers.
+- Folder identifiers.
+- Resource permissions.
+- Author identifiers.
+- Modification timestamps.
+- Encrypted secret information.
 
-The application processes metadata according to the resource format before determining whether a resource is relevant to the requested functionality.
+This separation prevents descriptive metadata from replacing information used for resource identification and authorization-related processing.
 
-### Encrypted secrets
+### Secret formats
 
-Credential secrets are retrieved separately from resource metadata.
+The application supports applicable password-string and structured JSON secret formats.
 
-The application decrypts the secret using the appropriate cryptographic key material and verifies relevant resource information.
+Password-string resources are normalized into a password property.
 
-Supported secret representations include:
+Structured secrets are decoded and validated as JSON objects.
 
-- Password-only plaintext following successful decryption.
-- Structured credential data.
-- Passbolt version 5 secret data structures.
+For resources using encrypted v5 metadata, the expected structured secret object type is `PASSBOLT_SECRET_DATA`.
 
-Unexpected or unsupported secret structures are rejected.
+Unsupported or invalid secret formats are rejected.
+
+## Cryptographic resource verification
+
+Successful decryption alone does not establish that retrieved credential information originates from an expected signer.
+
+The application performs additional verification of encrypted metadata and resource secrets.
+
+### Resource identity verification
+
+Retrieved secrets are checked against the expected resource identifier and authenticated user identifier.
+
+Unexpected identifiers result in unsuccessful credential retrieval.
 
 ### Signature verification
 
-Cryptographic verification is performed during secret decryption.
+The application determines the expected signer based on the resource type and available author information.
 
-Personal and shared resources may require different signing keys.
+Personal resource secrets are associated with the user's cryptographic identity.
 
-The application identifies the expected signer using available resource and secret information.
+For shared resource secrets, the application uses the available secret author information or resource modifier information to identify the expected signing key.
 
-Where required, the relevant public key is retrieved through the Passbolt integration.
+Required peer public keys are retrieved through the Passbolt integration.
 
-Resources that cannot be cryptographically verified must not be accepted as valid operational credentials.
+Shared metadata may be signed using the shared metadata key or an applicable author key.
 
-## Credential retrieval
+Decrypted information is accepted only when the implemented cryptographic verification requirements are satisfied.
 
-Credential retrieval is initiated when an operational function requires access to authentication information.
+Unexpected signing identities, missing required keys and invalid signatures must not be resolved by disabling verification.
 
-The application retrieves the required personal credentials and the configured collection of device credentials.
+## Resource retrieval
 
-Unrelated resources are excluded where they can be identified without processing their encrypted contents.
+The application retrieves only the resource collections required for the selected credential management workflow.
 
-Resources that cannot be interpreted are not used as valid credentials.
+Normal provisioning credential retrieval differs from the broader shared-folder export operation.
 
-The application must successfully retrieve and validate the required credential collection before making it available to operational functions.
+### Normal retrieval
+
+The application:
+
+1. Establishes an authenticated Passbolt session.
+2. Retrieves the available resource inventory.
+3. Identifies resources associated with the configured device credential folder.
+4. Identifies the required personal resources.
+5. Filters unrelated resources where possible.
+6. Decrypts and validates applicable metadata.
+7. Retrieves and decrypts required secrets.
+8. Verifies resource identities and signatures.
+9. Normalizes personal and shared credentials.
+10. Validates the completed credential collection.
+
+Unrelated personal resources with unreadable encrypted metadata may be skipped.
+
+However, unreadable metadata must not result in acceptance of an incomplete required credential collection.
+
+Failures affecting required device resources terminate retrieval.
 
 ### Credential validation
 
-Retrieved credential information is validated before being added to the application's runtime credential collection.
+Before the credential collection becomes available to operational functions, the application validates its structure and required contents.
 
-Validation includes applicable checks of:
+Validation includes applicable checks for:
 
-- Credential structure.
-- Required personal credential resources.
-- Required device credential resources.
-- Username values.
-- Password values.
-- Expected data types.
-- Credential modification information.
-- Duplicate identifiers.
-- Unsupported or invalid characters.
+- Required personal credential identifiers.
+- Valid personal usernames and passwords.
+- Required shared device credential structures.
+- Supported credential data types.
+- Nonempty required values.
+- Unexpected control characters.
+- Required online credential modification information.
 
-Validation of credential structure does not establish that the corresponding username and password will successfully authenticate against the target infrastructure system.
+Credential structure validation does not establish that the target systems will accept the retrieved credentials.
 
-Target system authentication remains a separate operational step.
+Target system authentication remains an independent verification step.
 
 ## Runtime credential caching
 
-Validated credentials are retained in application memory to support subsequent operational functions during the same script execution.
+Validated credentials are retained in the application's runtime credential collection.
 
-This reduces repeated authentication against Passbolt and repeated requests for the user's private key passphrase.
+The global `secret` dictionary provides access to these credentials for operational functions.
 
-The runtime credential collection distinguishes between personal and device-related credentials.
+The `pb2_ensure_secrets()` function checks whether a successful credential collection is already available before initiating a new retrieval workflow.
 
-Once a valid credential collection is available, subsequent operations may reuse it without initiating a new Passbolt authentication workflow.
+The runtime collection is updated only after successful validation.
+
+This avoids repeated Passbolt authentication during subsequent operations within the same script execution.
 
 ### Cache limitations
 
-Runtime credential caching introduces several considerations:
+Credentials retained in memory may become outdated during a long-running application session.
 
-- Credentials may become outdated during a long-running application session.
-- Password changes in Passbolt are not necessarily reflected immediately in an existing runtime collection.
-- Changes to resource permissions may not immediately affect credentials already retrieved.
-- Closing a SecureCRT dialog does not necessarily terminate the script or clear its credential collection.
-- Credentials retained in process memory remain sensitive information.
+Changes to passwords or Passbolt resource permissions do not necessarily invalidate credentials already retrieved by the application.
 
 Restarting the script allows a new credential collection to be retrieved when required.
 
-Runtime credential caching must not be considered equivalent to secure persistent credential storage.
+Runtime caching is not persistent credential storage and does not provide guaranteed secure memory erasure.
 
-Python does not provide a general guarantee of immediate and complete erasure of sensitive values from process memory.
+Refer to [Information security](Information-security).
 
 ## Offline credential access
 
-Offline credential access provides limited operational continuity when the application cannot establish the required connection to Passbolt.
+Offline credential access provides limited operational continuity when connectivity to Passbolt cannot be established.
 
-Offline functionality is intended as a controlled fallback rather than an alternative to normal credential management.
+It is a controlled fallback rather than an alternative to normal credential management.
 
-### Offline activation
+### Activation
 
-The application first attempts to verify connectivity to the configured Passbolt server.
+The application verifies connectivity to the configured Passbolt server with TLS verification enabled.
 
-If the connectivity check fails, the user is informed of the failure.
+If the connectivity check fails, the user is informed of the failure and asked whether a trusted local offline export should be used.
 
-The user must then explicitly confirm whether a trusted local offline export should be used.
+The application does not automatically import offline credential data.
 
-Offline credential data is not automatically imported.
+Authentication failures during an otherwise available online Passbolt workflow do not automatically initiate offline retrieval.
 
-Authentication failures during an otherwise available online Passbolt session do not automatically initiate the offline workflow.
+TLS verification must not be disabled to enable offline access.
 
-### Offline prerequisites
+### Offline workflow
 
-Offline credential access requires:
-
-- A previously generated compatible credential export.
-- Access to the trusted local export file.
-- Valid device credentials within the export.
-- Knowledge of the required personal account usernames and passwords.
-- Authorization to perform the intended operational activity.
-
-The availability of an offline export does not establish that its contents remain current.
-
-### Offline execution
-
-The offline workflow consists of the following steps:
-
-1. Detect unsuccessful connectivity verification against Passbolt.
-2. Inform the user of the connectivity failure.
-3. Request explicit confirmation to use an offline export.
-4. Allow the user to select a trusted JSON export file.
+1. Detect unsuccessful Passbolt connectivity verification.
+2. Inform the user of the connectivity or TLS failure.
+3. Request explicit confirmation to use a trusted offline export.
+4. Allow the user to select a JSON export file.
 5. Read and validate the exported device credentials.
-6. Request the username and password for `ISE User`.
-7. Request the username and password for `ISE Admin`.
-8. Request the username and password for `AD User`.
-9. Request the username and password for `AD Admin`.
+6. Request the `ISE User` username and password.
+7. Request the `ISE Admin` username and password.
+8. Request the `AD User` username and password.
+9. Request the `AD Admin` username and password.
 10. Validate the completed credential collection.
-11. Make the validated credentials available to operational functions.
+11. Update the runtime credential cache.
 
 Personal credentials are entered manually rather than retrieved from the offline export.
 
-Cancellation of the required input terminates the offline credential retrieval workflow.
+Passwords are entered through masked input dialogs.
+
+Cancellation of required input terminates the offline workflow.
+
+### Offline file structure
+
+The offline loader requires a successful export status and a valid `device` credential collection.
+
+The following example illustrates the minimum relevant structure using fictional values:
+
+```json
+{
+  "status": "success",
+  "device": {
+    "example-account": {
+      "username": "example-user",
+      "password": "example-password"
+    },
+    "example-shared-secret": {
+      "username": null,
+      "password": "example-secret"
+    }
+  }
+}
+```
+
+The complete export may contain additional shared resource information.
+
+The offline loader reads the device credential collection and converts it into the runtime format.
 
 ### Offline validation
 
-The application validates the structure and required contents of the offline credential collection.
+The offline workflow validates the required credential structure without requiring online modification timestamps.
 
-Credential modification information is not required in the same manner as during online retrieval.
-
-Password age reminders based on online credential modification information are therefore not available during offline credential retrieval.
+Password age reminders based on online resource modification information are therefore unavailable during offline retrieval.
 
 Offline validation does not establish:
 
-- That the exported credentials remain current.
-- That the credentials have not been revoked.
-- That the export has not been modified.
-- That the user retains the same Passbolt resource permissions.
-- That target infrastructure systems will accept the credentials.
+- Credential freshness.
+- Current Passbolt resource permissions.
+- Cryptographic authenticity of the export.
+- Whether the export has been modified.
+- Whether the credentials remain valid in target systems.
 
-The user must select an export originating from a trusted source.
+Only trusted and appropriately protected exports should be used.
 
-### Offline limitations
-
-Offline credential access does not replace:
-
-- Network connectivity to target devices.
-- Connectivity to required infrastructure systems.
-- Target system authentication.
-- Target system authorization.
-- Application-level authorization.
-- Current operational configuration.
-- Applicable information security requirements.
-
-Offline credential access only provides an alternative source of authentication information.
+Offline access does not bypass target system authentication, authorization or application-level permission requirements.
 
 ## Credential export
 
 Menu option 101 provides functionality for exporting shared Passbolt resources to a JSON file.
-
-The export supports operational continuity and authorized recovery activities.
-
-Export functionality is restricted through the application's menu authorization mechanism.
 
 Refer to [Menu options](Menu-options).
 
@@ -543,220 +460,149 @@ Refer to [Menu options](Menu-options).
 
 The export operation processes accessible resources associated with shared Passbolt folders.
 
-The resulting export may contain a broader collection of shared resources than the device credential collection used during ordinary provisioning.
+Its scope is broader than the configured device credential folder used during normal provisioning.
 
-The device credential collection is represented separately within the export to support offline application functionality.
+The export includes a separate device credential collection to support offline application functionality.
 
-Personal credential resources are not intended to be included in the offline device credential collection.
+Personal resources are not part of the intended shared-folder export scope.
 
-### Export security
+### Export workflow
 
-The generated export contains decrypted credential information.
+1. Initiate the authorized export operation.
+2. Authenticate against Passbolt.
+3. Complete required multi-factor authentication.
+4. Retrieve the shared folder and resource inventory.
+5. Identify resources within the export scope.
+6. Decrypt and verify applicable metadata and secrets.
+7. Prepare the shared resource collection.
+8. Prepare the separate device credential collection.
+9. Write the resulting JSON export to the selected location.
+
+The export preserves the existing plaintext export format for compatibility with the offline credential loader.
+
+### Export protection
 
 > [!WARNING]
-> The credential export is a plaintext JSON file. Its contents are not protected by Passbolt's normal encryption mechanisms once exported.
+> The export contains decrypted authentication information in plaintext JSON format and may include shared resources beyond those required for device provisioning.
 
-Anyone who obtains access to the export file may be able to read its contents without authenticating against Passbolt.
+The export does not independently provide cryptographic authenticity, integrity verification or encryption.
 
-The export must therefore be treated as highly sensitive information.
+Export files must be protected according to [Information security](Information-security).
 
-### Export handling
+An offline export is not a complete Passbolt platform backup.
 
-The following principles apply:
+Refer to [Backup and recovery](Backup-and-recovery) for operational continuity and credential recovery considerations.
 
-- Generate exports only for authorized operational purposes.
-- Restrict access to authorized personnel.
-- Store exports only in approved and appropriately protected locations.
-- Protect exports using approved encryption mechanisms where required.
-- Do not include exports in shared application distributions.
-- Do not upload exports to GitHub or unauthorized external services.
-- Avoid unnecessary duplication.
-- Remove obsolete exports in accordance with applicable information security requirements.
-- Review export currency following significant credential changes.
-- Investigate suspected unauthorized access as an information security incident.
-
-An offline export must not be considered an ordinary application configuration file.
-
-### Export lifecycle
-
-Offline credential exports should be managed throughout their lifecycle.
-
-| Stage | Consideration |
-|---|---|
-| Creation | Authorized purpose and appropriate export scope. |
-| Storage | Confidentiality, access control and protection against unauthorized modification. |
-| Maintenance | Currency following credential changes and revocation. |
-| Use | Trusted origin and deliberate selection. |
-| Replacement | Controlled introduction of a current export. |
-| Disposal | Removal in accordance with applicable information security requirements. |
-
-The frequency of export generation and replacement should be determined according to operational continuity and information security requirements.
-
-## Credential lifecycle
-
-Credential management extends beyond initial retrieval and operational use.
-
-The following lifecycle activities should be considered:
-
-| Activity | Responsibility |
-|---|---|
-| Credential creation | Establish authentication information in the relevant target system. |
-| Registration | Maintain the corresponding resource in Passbolt. |
-| Authorization | Grant access according to operational requirements. |
-| Retrieval | Retrieve credentials through the approved application workflow. |
-| Operational use | Use the appropriate credential for the intended operation. |
-| Rotation | Change credentials according to applicable requirements. |
-| Synchronization | Update Passbolt following changes in target systems. |
-| Revocation | Remove access when it is no longer authorized. |
-| Recovery | Restore authorized access when required. |
-| Disposal | Remove obsolete credential copies and exports. |
-
-Passbolt resource permissions and target system permissions must be maintained independently where applicable.
-
-Revoking access to a Passbolt resource does not necessarily revoke authentication information already retrieved or exported.
-
-## Credential-related error handling
-
-Credential management failures must be handled without unnecessarily exposing sensitive information.
-
-Applicable failure scenarios include:
-
-- Invalid Passbolt configuration.
-- Missing private key.
-- Unsupported GnuPG version.
-- Incorrect private key passphrase.
-- TLS certificate validation failure.
-- Unexpected server key fingerprint.
-- Authentication failure.
-- Multi-factor authentication failure.
-- Missing required resources.
-- Insufficient resource permissions.
-- Unsupported resource formats.
-- Cryptographic verification failure.
-- Duplicate device credential identifiers.
-- Invalid credential structures.
-- Unavailable or invalid offline export files.
-- Invalid target system credentials.
-
-Invalid or incomplete credential collections must not replace a previously established valid collection.
-
-Error messages should provide sufficient information for troubleshooting without exposing passwords, private keys, authentication tokens or decrypted secret contents.
-
-Refer to [Troubleshooting and known limitations](Troubleshooting-and-known-limitations).
-
-## Credential-related configuration
-
-Passbolt-specific application configuration is maintained in `settings.json`.
-
-User-specific identity information is maintained separately in `personalsettings.json`.
-
-The following configuration areas are relevant to credential management:
-
-| Configuration area | Purpose |
-|---|---|
-| Passbolt server | Identification of the intended Passbolt service. |
-| Network connectivity | Connection parameters and optional proxy configuration. |
-| TLS certificate trust | Verification of the server's HTTPS identity. |
-| Server key fingerprint | Verification of the expected OpenPGP server identity. |
-| Device credential folder | Identification of the shared provisioning credential collection. |
-| User identity | Identification of the individual Passbolt user. |
-
-Configuration changes affecting trust information, credential resource selection or authentication behavior require particular consideration.
-
-Sensitive environment-specific configuration must not be included in unauthorized external distributions.
-
-Refer to [Configuration files](Configuration-files).
-
-## Development and maintenance
+## Implementation reference
 
 The Passbolt integration is implemented through functions using the `pb2_` prefix.
 
-The implementation separates responsibilities associated with:
+The following table identifies selected functions relevant to maintenance and troubleshooting.
 
-- Configuration and connectivity verification.
-- Identity resolution.
-- Cryptographic key handling.
-- Authentication.
-- Multi-factor authentication.
-- API session management.
-- Token renewal.
-- Resource enumeration.
-- Metadata decryption.
-- Secret retrieval and decryption.
-- Credential collection.
-- Credential validation.
-- Offline credential loading.
-- Session cleanup.
-
-Changes to credential management functionality must consider both information security and compatibility with dependent operational workflows.
-
-### Diagnostic functionality
-
-The application includes diagnostic functionality for validating parts of the Passbolt integration.
-
-This includes testing of:
-
-- Authentication.
-- Resource enumeration.
-- Resource format compatibility.
-- Credential retrieval.
-- Authentication token renewal.
-
-Diagnostic functionality should minimize exposure of sensitive information and return non-sensitive status information where practical.
-
-### Testing requirements
-
-Changes affecting credential management should be validated against representative scenarios, including:
-
-- Successful authentication.
-- Invalid authentication information.
-- Invalid or unavailable private keys.
-- Unexpected server identity.
-- TLS certificate verification failures.
-- Multi-factor authentication.
-- Passbolt version 4 and version 5 resource formats.
-- Personal and shared resources.
-- Missing or duplicate credential identifiers.
-- Cryptographic verification failures.
-- Authentication token renewal.
-- Offline credential retrieval.
-- User cancellation.
-- Temporary resource cleanup.
-
-Testing must also consider the operational functions that depend on the affected credentials.
-
-Refer to [Testing and validation](Testing-and-validation) and [Development guidelines](Development-guidelines).
-
-## Information security responsibilities
-
-Credential management functionality assists authorized users in accessing authentication information required for operational activities.
-
-It does not replace individual responsibilities associated with:
-
-- Protection of authentication information.
-- Protection of private cryptographic keys.
-- Appropriate use of privileged accounts.
-- Maintenance of current personal credentials.
-- Secure handling of offline exports.
-- Compliance with applicable authorization requirements.
-- Reporting of suspected credential exposure.
-
-Suspected unauthorized access to credentials, private keys or offline exports must be handled according to applicable information security incident management procedures.
-
-Refer to [Information security](Information-security).
-
-## Related documentation
-
-| Page | Description |
+| Function | Responsibility |
 |---|---|
-| [Installation](Installation) | Passbolt configuration and private key export. |
-| [Requirements](Requirements) | Credential management prerequisites. |
-| [Architecture](Architecture) | Credential management architecture and design decisions. |
-| [Configuration files](Configuration-files) | Application and user-specific configuration. |
-| [Integrations](Integrations) | Passbolt and infrastructure system integrations. |
-| [Menu options](Menu-options) | Credential export and related operational functionality. |
-| [Testing and validation](Testing-and-validation) | Credential management testing requirements. |
-| [Troubleshooting and known limitations](Troubleshooting-and-known-limitations) | Authentication and credential-related troubleshooting. |
-| [Backup and recovery](Backup-and-recovery) | Operational continuity and recovery considerations. |
-| [Information security](Information-security) | Protection of sensitive information. |
-| [References](References) | Passbolt, GnuPG and related technical documentation. |
+| `pb2_login()` | Initialize cryptographic authentication and establish the Passbolt session. |
+| `pb2_prompt_login()` | Manage interactive passphrase and OTP prompts. |
+| `pb2_mfa()` | Complete applicable multi-factor authentication. |
+| `pb2_save_identity()` | Persist validated user identity information. |
+| `pb2_peer_key()` | Retrieve applicable peer public keys. |
+| `pb2_get_metadata_private_key()` | Retrieve and prepare shared metadata keys. |
+| `pb2_decrypt()` | Perform decryption and applicable signature verification. |
+| `pb2_decrypt_metadata()` | Decrypt and validate encrypted resource metadata. |
+| `pb2_resource_secret()` | Retrieve and verify an individual resource secret. |
+| `pb2_collect()` | Perform common resource traversal and credential collection. |
+| `pb2_get_secrets()` | Retrieve credentials for normal application operations. |
+| `pb2_validate_secrets()` | Validate the completed runtime credential structure. |
+| `pb2_ensure_secrets()` | Ensure that validated operational credentials are available. |
+| `pb2_export()` | Prepare the shared-folder credential export. |
+| `pb2_load_offline()` | Load offline device credentials and request personal credentials. |
+| `pb2_finish()` | Complete the integration workflow and perform cleanup. |
+| `pb2_test()` | Test authentication and resource retrieval. |
+
+The Python source code remains authoritative for function signatures and implementation behavior.
+
+## Configuration management
+
+Passbolt integration settings are maintained in the `passbolt` section of `settings.json`.
+
+Relevant configuration includes:
+
+| Property | Purpose |
+|---|---|
+| `URL` | Passbolt server location. |
+| `port` | HTTPS service port. |
+| `verifycert` | TLS certificate verification requirement. |
+| `cafile` | Certificate authority trust information. |
+| `folder_id` | Shared device credential folder identifier. |
+
+Additional configuration may be required for cryptographic trust, proxy communication and other integration-specific behavior.
+
+User-specific identity information is maintained separately in `personalsettings.json`.
+
+Private keys, passwords, passphrases, OTP values and authentication tokens must not be embedded in ordinary configuration files.
+
+Refer to [Configuration files](Configuration-files).
+
+## Error handling
+
+Credential retrieval must not proceed using an incomplete or invalid credential collection.
+
+| Failure | Expected behavior |
+|---|---|
+| TLS verification disabled | Reject normal credential retrieval. |
+| Passbolt connectivity check unsuccessful | Offer explicit offline retrieval. |
+| Invalid private key or passphrase | Reject authentication. |
+| Unsuccessful MFA | Terminate authentication after permitted attempts. |
+| Unexpected cryptographic identity | Reject affected authentication or resource retrieval. |
+| Invalid required resource metadata | Reject affected required credential retrieval. |
+| Missing personal resource | Reject incomplete credential collection. |
+| Duplicate device identifier | Reject the credential collection. |
+| Invalid offline export | Reject offline credential retrieval. |
+| User cancellation | Terminate the affected workflow. |
+| Invalid completed credential collection | Do not update the runtime credential cache. |
+
+Error messages should provide sufficient information for troubleshooting without exposing authentication secrets or cryptographic material.
+
+Refer to [Troubleshooting and known limitations](Troubleshooting-and-known-limitations).
+
+## Development and validation
+
+The Passbolt integration provides dedicated functionality for authentication and resource retrieval testing.
+
+The `pb2_test()` function supports two testing levels:
+
+| Test | Scope |
+|---|---|
+| Authentication and resource listing | Verify authentication and resource inventory access without retrieving resource passwords. |
+| Extended credential retrieval | Retrieve and decrypt required credentials into memory for validation. |
+
+The test returns non-sensitive status information and resource counts rather than decrypted passwords.
+
+The test does not populate the normal operational credential cache.
+
+JWT refresh functionality should also be validated when changes affect authentication or session management.
+
+Changes to the Passbolt integration should be tested against representative traditional and encrypted metadata resource formats.
+
+Particular attention should be given to cryptographic verification, required resource identification, authentication failures, cancellation, offline compatibility and cleanup behavior.
+
+Refer to [Testing and validation](Testing-and-validation).
+
+## Known limitations
+
+The following limitations are particularly relevant to credential management.
+
+| Limitation | Operational consequence |
+|---|---|
+| Runtime credential caching | Retrieved credentials may become outdated during execution. |
+| Plaintext offline exports | Exported credentials require independent storage protection. |
+| Offline structure validation | Export authenticity and credential freshness are not independently verified. |
+| Shared-folder export scope | Exports may contain more credentials than required for provisioning. |
+| TOTP-specific MFA support | Other MFA providers may require additional implementation. |
+| API and resource format dependencies | Passbolt changes may require application updates. |
+| Temporary file and memory cleanup | Guaranteed secure erasure is not provided. |
+| Target system independence | Successful Passbolt retrieval does not establish successful target system authentication. |
+
+These limitations should be considered when modifying the integration or evaluating future improvements.
+
+Refer to [Information security](Information-security) for associated security risks and design decisions.
