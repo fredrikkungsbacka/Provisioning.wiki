@@ -2,509 +2,496 @@
 
 ## Overview
 
-The Cisco Provisioning Script provides administrative access to network devices and supporting infrastructure systems.
+The Cisco Provisioning Script performs administrative operations against network devices and supporting infrastructure systems.
 
-Due to its ability to retrieve sensitive information, access privileged credentials and modify infrastructure configuration, the application must be treated as a security-critical administrative tool.
+The application processes authentication credentials, infrastructure configuration, operational information and cryptographic material.
 
-This document describes the application-specific security architecture, security requirements, known risks and intentional security trade-offs.
+Information security is therefore a fundamental requirement throughout application development, distribution, execution and maintenance.
 
-Applicable organizational information security policies and requirements take precedence over this documentation.
+This document describes application-specific security principles, technical design decisions and associated security considerations.
+
+Applicable organizational information security requirements remain authoritative.
 
 ## Security objectives
 
-| Objective | Application-specific purpose |
+| Objective | Application-specific consideration |
 |---|---|
-| Confidentiality | Protect credentials, cryptographic material and sensitive infrastructure information. |
-| Integrity | Protect application code, configuration files and infrastructure against unauthorized or unintended modification. |
+| Confidentiality | Protect credentials, private keys and sensitive infrastructure information. |
+| Integrity | Prevent unauthorized modification of application code, configuration and operational data. |
 | Availability | Maintain operational functionality and appropriate recovery capabilities. |
-| Accountability | Support individual accountability and traceability of administrative activities. |
+| Authenticity | Verify identities, infrastructure services and applicable cryptographic information. |
+| Accountability | Support identification and investigation of administrative activities. |
 
-Security by design, least privilege, defense in depth and separation of standard and privileged accounts are fundamental design principles.
+Security requirements must be considered alongside operational reliability, compatibility and maintainability.
 
-## Security architecture
+## Trust boundaries
 
-The application operates across multiple independent trust boundaries.
+The application operates across several independent environments and trust boundaries.
 
-| Trust boundary | Security responsibility |
+| Environment | Security consideration |
 |---|---|
-| Windows workstation | User identity, endpoint protection and local execution environment. |
-| SecureCRT | Administrative sessions, device communication and terminal output. |
-| Application | Input validation, operation selection and menu-level authorization. |
-| Passbolt | Authentication, credential protection and resource authorization. |
-| Network infrastructure | Administrative connectivity and network segmentation. |
-| Target systems | Authentication, authorization and administrative accountability. |
-| GitHub | Source code and documentation integrity. |
-| Teams and OneDrive | Integrity and controlled distribution of operational files. |
-| Software repositories | Integrity and availability of third-party dependencies. |
+| Windows workstation | Local execution environment and protection of user-specific data. |
+| SecureCRT | Administrative sessions, terminal communication and session configuration. |
+| Python application | Execution of operational workflows and processing of sensitive information. |
+| Passbolt | Centralized credential storage and access control. |
+| Network devices | Device authentication, authorization and configuration integrity. |
+| Infrastructure systems | API authentication, authorization and data integrity. |
+| Shared document library | Integrity and controlled distribution of operational files. |
+| GitHub | Source code version control and documentation. |
+| Python package repositories | Software dependency integrity and supply chain security. |
 
-Security controls must be maintained across these boundaries. Trust established within one system must not automatically be extended to another.
+Successful authentication within one environment does not automatically establish authorization within another.
 
-Refer to [Architecture](Architecture) for the application architecture and technical design decisions.
+Each infrastructure system must independently enforce its applicable security requirements.
 
 ## Authentication and authorization
 
-The application uses authentication and authorization mechanisms provided by its supporting systems.
+Administrative access must be based on authorized identities and appropriate permissions.
 
-Application-level authorization determines which menu operations a user may initiate based on configured permission requirements and group membership.
+The application must not be considered a replacement for authentication and authorization mechanisms implemented by target infrastructure systems.
 
-Authorization must be enforced regardless of whether an operation is initiated through:
+### Application authorization
 
-- The interactive main menu.
-- Direct script arguments.
-- The SecureCRT Button Bar.
+The application determines available and permitted menu operations based on user permissions and operation-specific authorization requirements.
 
-Hidden menu options must not be considered an access control mechanism.
+Authorization applies to both interactive menu execution and direct execution through script arguments.
 
-### Independent authorization layers
+Hidden menu options must not be considered an independent authorization mechanism.
 
-| Authorization layer | Purpose |
-|---|---|
-| Application | Restrict access to application operations. |
-| Passbolt | Restrict access to credential resources. |
-| Network | Restrict connectivity to administrative interfaces. |
-| Target devices | Restrict administrative access and command execution. |
-| Infrastructure APIs | Restrict access to resources and administrative operations. |
-| File storage | Restrict access to source code, configuration and sensitive files. |
+Because the application is executed locally from Python source code, application-level authorization must not be treated as an independent security boundary against a user capable of modifying the source code.
 
-Successful authorization at one layer does not establish authorization at another.
+Target system authorization and credential access controls remain essential.
 
-### Application-level authorization limitations
+### Privileged access
 
-> [!IMPORTANT]
-> Application-level authorization must not be treated as an independent security boundary.
+Standard and privileged identities are maintained separately.
 
-The application executes within a locally accessible Python environment. Users with sufficient access to the execution environment may potentially modify or bypass application-level restrictions.
+Privileged credentials should only be used for operations requiring elevated permissions.
 
-Effective authorization must therefore also be enforced through credential access controls, target system permissions, network security and workstation protection.
+Administrative accounts should be individually attributable wherever supported by the target infrastructure system.
 
-## Privileged access
+Permissions should be limited to those required for the intended operational responsibilities.
 
-Standard and privileged authentication information must be maintained separately.
-
-Privileged accounts should only be used when required by the intended operation.
-
-The application should support individual administrative identities wherever the target system permits them.
-
-Shared administrative credentials should be limited to situations where individual authentication is unavailable or operationally unsuitable.
-
-Access to shared privileged credentials must be restricted to authorized personnel.
-
-The application must not be used to circumvent established privileged access controls.
-
-Refer to [Credential management](Credential-management) for personal and shared credential configuration.
+Refer to [Credential management](Credential-management) for the application's personal credential resources.
 
 ## Credential protection
 
-Passbolt is the application's centralized credential management platform.
+Passbolt provides centralized management of authentication credentials used by the application.
 
-Passwords, private keys, authentication tokens and other secrets must not be embedded in the Python source code or ordinary shared configuration files.
+Credential retrieval is logically separated from the operational workflows requiring authentication information.
 
-### Credential exposure
+The application supports cryptographic authentication, multi-factor authentication, personal and shared credential retrieval and runtime credential caching.
 
-Credential information may exist in different locations during application execution.
+### Credential handling
 
-| Location | Security consideration |
+| Credential material | Protection consideration |
 |---|---|
-| Passbolt | Protected through the platform's authentication, encryption and authorization mechanisms. |
-| Local private key file | Requires protected user-specific storage. |
-| Temporary GnuPG environment | Requires isolation and appropriate cleanup. |
-| Application process memory | Contains retrieved credentials and authentication-related information during execution. |
-| Offline credential exports | Contains decrypted credentials outside Passbolt's ordinary protection mechanisms. |
+| Passbolt private key | Protect against unauthorized access, modification and disclosure. |
+| Private key passphrase | Must not be exposed through logs, configuration files or diagnostic output. |
+| Personal credentials | Maintain appropriate individual access and current authentication information. |
+| Shared credentials | Restrict access to authorized users and operational requirements. |
+| Authentication tokens | Protect against disclosure and unauthorized reuse. |
+| Runtime credential cache | Limit retention to the intended application execution. |
+| Offline credential exports | Apply particularly restrictive storage and handling requirements. |
+
+Credentials must not be embedded in source code or ordinary application configuration files.
 
 ### Runtime credential caching
 
-The application retains validated credentials in memory during execution.
+Retrieved credentials may be retained in application memory during execution to support subsequent operational workflows.
 
-This reduces repeated authentication but introduces a risk of continued credential exposure during an active application session.
+Runtime caching reduces repeated authentication requirements but also increases the period during which decrypted credentials may be available within the application process.
 
-Credential rotation or revocation in Passbolt does not necessarily invalidate credentials already retrieved by the application.
+Changes to credentials or resource permissions may not immediately affect credentials already retrieved by a running application instance.
 
-Python does not provide guaranteed secure erasure of all sensitive objects from process memory.
+Restarting the application may be necessary to retrieve updated authentication information.
 
-Users should terminate application sessions when they are no longer required.
+Python runtime behavior does not independently guarantee immediate or secure erasure of sensitive information from process memory.
 
-### Credential compromise
-
-Suspected credential exposure must be evaluated according to the affected credential type and its potential operational impact.
-
-Revoking access to a Passbolt resource alone may not be sufficient if the underlying credentials have already been retrieved or exported.
-
-Affected passwords, authentication tokens or cryptographic keys may require rotation or revocation.
-
-Refer to [Credential management](Credential-management) for authentication mechanisms, cryptographic verification, credential retrieval and runtime caching behavior.
+Refer to [Credential management](Credential-management) for credential retrieval, validation and cache behavior.
 
 ## Communication security
 
-Administrative communication should use authenticated and encrypted protocols wherever supported.
+Communication with infrastructure systems must use appropriate authentication and transport protection.
+
+Certificate validation and service identity verification must not be disabled merely to resolve connectivity or compatibility issues.
 
 ### HTTPS and TLS
 
-Infrastructure API communication should use HTTPS with appropriate certificate verification.
+HTTPS-based integrations should verify the identity of the intended infrastructure service using trusted certificate authorities.
 
-TLS certificate verification is mandatory for normal Passbolt integration.
+The Passbolt integration requires TLS certificate verification.
 
-Certificate validation failures must be investigated rather than resolved by disabling verification.
+Certificate trust files and applicable trust configuration must be protected against unauthorized modification.
 
-Changes to trusted certificate authorities, certificate fingerprints or other trust configuration must be evaluated before implementation.
+Certificate validation failures should be investigated and resolved rather than bypassed.
 
-Any integration-specific exceptions must be documented and assessed.
+### SSH
 
-### SSH host key verification
+SSH provides protected communication with network devices.
 
 The operational SecureCRT configuration intentionally enables automatic acceptance of previously unknown SSH host keys.
 
-This facilitates automated provisioning and administrative workflows involving new or previously unknown devices.
+This simplifies initial connections to newly provisioned network devices but reduces protection against impersonation during first-time connections.
 
-However, automatic acceptance reduces assurance that an initial SSH connection has been established with the intended device.
+This behavior must not be interpreted as independent verification of the connected device's identity.
 
-The associated risk should be managed through appropriate compensating controls, such as:
+Appropriate compensating measures should include:
 
-- Restricted access to administrative networks.
-- Network segmentation.
-- Verification of target device identity.
-- Validation of expected device addresses.
-- Investigation of unexpected host key changes.
+- Verification of the intended target device.
+- Use of controlled administrative network paths.
+- Investigation of unexpected SSH host key changes.
+- Independent host key verification where operationally appropriate.
 
-Automatic acceptance of previously unknown host keys must not be interpreted as authorization to accept unexpected changes to previously trusted host keys.
+Automatic acceptance of previously unknown host keys does not establish that changed host keys should be accepted without investigation.
 
-Refer to [Installation](Installation) for the required SecureCRT configuration.
+Refer to [Installation](Installation).
 
-### Serial console access
+### Serial console
 
-Serial console access must be treated as privileged administrative access.
+Serial console communication depends primarily on physical access to the intended network device.
 
-Physical connectivity does not independently establish target device identity or user authorization.
+Before initiating administrative operations, the operator must verify that the console connection corresponds to the intended device.
 
-The connected device must be identified before configuration-changing or destructive operations are initiated.
+Physical console access must be appropriately controlled.
 
-## Cryptographic security
+## Cryptographic material
 
-Cryptographic functionality should rely on established standards and maintained software libraries.
+The application uses cryptographic functionality for credential management and certificate-related operations.
 
-Custom cryptographic algorithms or protocols should not be introduced where established alternatives are available.
+### OpenPGP and GnuPG
 
-### Passbolt cryptography
+The Passbolt integration uses OpenPGP and GnuPG for authentication, decryption and cryptographic verification.
 
-The Passbolt integration uses OpenPGP and GnuPG for cryptographic authentication and credential decryption.
+Temporary cryptographic resources must be handled securely.
 
-Security-related mechanisms include public key fingerprint verification, signature verification and temporary keyring isolation.
-
-Unexpected changes to trusted cryptographic identities must be investigated.
+Cryptographic verification failures must not be bypassed to allow credential processing to continue.
 
 Refer to [Credential management](Credential-management) for implementation details.
 
-### Certificate and private key management
+### Certificate management
 
-The application provides functionality for generating certificate signing requests, private keys and certificate packages.
+Certificate-related operations may generate or process:
 
-Generated private keys and certificate packages containing private keys must be protected against unauthorized access and disclosure.
+- Certificate signing requests.
+- Private keys.
+- Certificates.
+- Certificate chains.
+- PFX files.
 
-Cryptographic algorithms, key sizes and certificate parameters must comply with applicable organizational requirements.
+Private keys and certificate packages containing private keys require appropriate protection throughout generation, storage, transfer and subsequent use.
 
-Private key material must not be unnecessarily duplicated or exposed through logs, source code repositories or shared application directories.
+Generated cryptographic material must not be included in general application distributions, ordinary source code repositories or unrestricted diagnostic information.
 
-Cryptographic implementations should remain adaptable to changing security requirements, including future post-quantum cryptographic requirements.
+Temporary and obsolete cryptographic material should be handled according to applicable organizational requirements.
+
+## Offline credential access
+
+Offline credential access provides limited operational continuity when normal Passbolt connectivity is unavailable.
+
+The offline credential workflow uses a locally available export containing decrypted shared credential information.
+
+Offline exports contain sensitive authentication information in plaintext.
+
+> [!WARNING]
+> Offline credential exports must be treated as highly sensitive information. Unauthorized access may expose credentials for multiple infrastructure systems or network devices.
+
+### Security limitations
+
+Offline credential access introduces limitations compared with normal online credential retrieval.
+
+| Limitation | Consequence |
+|---|---|
+| Plaintext credential storage | File access may directly expose authentication secrets. |
+| Credential freshness | Exported credentials may no longer correspond to current target system credentials. |
+| Resource permissions | Changes to Passbolt resource permissions do not revoke existing offline copies. |
+| Authenticity | Structural validation does not independently establish cryptographic authenticity. |
+| Integrity | Modified exports may remain structurally valid. |
+| Distribution | Exported files may contain a broader collection of shared credentials than required for an individual operation. |
+
+Offline credential files must originate from a trusted source and be protected against unauthorized access and modification.
+
+Offline credential access must not be used to circumvent normal authentication failures or authorization requirements.
+
+Refer to [Credential management](Credential-management) for activation conditions, export behavior and validation limitations.
 
 ## Application and configuration integrity
 
-The application performs privileged operations based on its Python source code and external configuration files.
+The application source code and supporting configuration files directly influence administrative operations.
 
-Unauthorized modification of either component may result in credential exposure, unauthorized administrative activity or infrastructure disruption.
+Unauthorized modification may result in incorrect configuration, credential exposure or unauthorized infrastructure changes.
 
-### Source code
+### Source code protection
 
-Source code integrity should be maintained through:
+Operational source code should originate from the established application distribution location.
 
-- Restricted repository modification permissions.
-- Individual developer identities.
-- Traceable changes.
-- Review of security-sensitive changes.
-- Identification of released versions.
-- Availability of previously validated versions.
+Access to modify shared operational source code must be appropriately controlled.
 
-Signed commits, signed tags or cryptographically verified release artifacts may provide additional integrity assurance.
+Development revisions must not unintentionally replace validated operational revisions.
 
-### Operational distribution
+Significant changes should remain traceable through version control and the established release process.
 
-The operational application is distributed through the Network Team's shared document library.
+### Configuration protection
 
-Modification permissions must be restricted to authorized maintainers.
+Shared configuration files may contain sensitive infrastructure information and operational parameters.
 
-Operational users should obtain the application and its supporting files from the designated distribution location.
+Unauthorized modification of configuration files may affect:
 
-File synchronization alone does not establish the authenticity or integrity of distributed files.
+- Infrastructure service connections.
+- Certificate trust.
+- Device model selection.
+- Target firmware.
+- Network configuration.
+- VLAN configuration.
+- Python dependency installation.
 
-### Configuration files
+Configuration files must receive appropriate access protection and compatibility validation.
 
-Configuration files influence device selection, infrastructure connectivity, credential retrieval, authorization and operational behavior.
+Refer to [Configuration files](Configuration-files).
 
-Unauthorized configuration changes may therefore have consequences equivalent to unauthorized source code changes.
+### Distribution integrity
 
-Shared configuration files must be protected against unauthorized modification and validated before operational distribution.
+The operational application and shared configuration files are distributed through the established shared document library and accessed through OneDrive synchronization.
 
-Refer to [Configuration files](Configuration-files) and [Release management](Release-management).
+Distribution must preserve the integrity and compatibility of the intended application files.
+
+Synchronization alone does not provide independent cryptographic verification of application integrity.
+
+Access permissions, version history and established release procedures should be used to reduce the risk of unauthorized or unintended modifications.
+
+Refer to [Release management](Release-management).
 
 ## Software supply chain security
 
 The application depends on SecureCRT, Python, GnuPG and third-party Python packages.
 
+Changes to these components may affect application security independently of changes to the application source code.
+
+### Python dependencies
+
 The application automatically verifies, installs and maintains required Python packages.
 
-This reduces manual maintenance but introduces a security dependency on external software repositories and package maintainers.
+Managed package definitions are maintained centrally in `settings.json`.
+
+Automatic dependency maintenance supports operational compatibility and access to software updates but introduces software supply chain risks.
 
 Relevant risks include:
 
-- Compromised package releases.
-- Vulnerable direct or transitive dependencies.
-- Dependency confusion and typosquatting.
-- Unauthorized package repository configuration.
-- Unexpected changes to dependency behavior.
+- Compromised packages or package repositories.
+- Malicious or incorrectly identified dependencies.
+- Vulnerabilities in direct and transitive dependencies.
+- Unexpected package behavior following updates.
+- Unauthorized modification of centralized package definitions.
 
-Managed Python dependencies are defined in `settings.json`.
+Package definitions should be reviewed before introducing new dependencies.
 
-New dependencies must provide a justified technical or operational benefit.
+Packages should originate from approved and trusted sources.
 
-Unused dependencies should be removed where practical.
+Certificate verification must remain enabled during package retrieval.
 
-### Dependency protection
+Dependency versions and security findings should be evaluated when investigating compatibility or security issues.
 
-The following measures should be considered according to operational requirements:
+Refer to [Release management](Release-management).
 
-- Approved and restricted package sources.
-- Dependency vulnerability scanning.
-- Explicit version constraints where required.
-- Package integrity verification.
-- Dependency inventories.
-- Controlled evaluation of significant dependency changes.
+### Supporting software
 
-Automatic dependency maintenance must not be considered a complete vulnerability management mechanism.
+Installation resources for SecureCRT, Python, GnuPG and device drivers should originate from trusted sources.
 
-Dependency updates may change the application's effective execution environment without changing the application version.
+Installation resources maintained in shared distribution locations must be protected against unauthorized modification.
 
-Refer to [Release management](Release-management) for dependency compatibility and release considerations.
+Refer to [Installation](Installation).
 
 ## Operational security
 
-The application provides functionality capable of modifying multiple independent infrastructure systems.
+The application performs operations that may modify network devices, authentication systems and supporting infrastructure.
 
-Security-related operational requirements include:
+Incorrect execution may affect individual devices, multiple network segments or dependent services.
 
-- Verification of target devices and systems.
-- Validation of user input and external data.
-- Appropriate authorization.
-- Confirmation of destructive operations.
-- Controlled execution of bulk operations.
-- Verification of actual operational outcomes.
-- Safe handling of unsuccessful and partially completed operations.
+### Configuration-changing operations
 
-Particular consideration must be given to factory default operations, firmware upgrades, infrastructure record removal and bulk configuration changes.
+Before initiating an operation that modifies infrastructure:
 
-User confirmation does not replace authorization or validation of the intended operation.
+- Verify the intended target.
+- Verify required permissions.
+- Review the intended configuration changes.
+- Consider the potential operational impact.
+- Ensure appropriate recovery capabilities.
+- Fulfill applicable change management requirements.
+
+Operations must not be repeated blindly following unsuccessful or uncertain execution.
+
+### Destructive and bulk operations
+
+Factory default, device removal, firmware management and bulk configuration require particular consideration.
+
+Bulk operations may significantly increase the operational impact of incorrect commands or target selection.
+
+Target lists and command files must be reviewed before execution.
+
+Applicable confirmation dialogs support operational safety but do not replace operator responsibility.
 
 ### Partial execution
 
-The application must not be assumed to provide transactional rollback across independent infrastructure systems.
+Operations involving multiple independent infrastructure systems may complete only partially.
 
-An unsuccessful operation may leave changes applied to some systems while other changes remain incomplete.
+An unsuccessful application result does not necessarily mean that no changes have been applied.
 
-The actual state of affected devices and systems must be established before an unsuccessful operation is repeated.
+The actual state of affected systems must be established before repeating an operation or initiating recovery.
 
-Refer to [Backup and recovery](Backup-and-recovery) for operational recovery procedures.
+Refer to [Usage](Usage), [Testing and validation](Testing-and-validation) and [Backup and recovery](Backup-and-recovery).
 
 ## Logging and accountability
 
-Application logging supports troubleshooting and investigation of operational activities.
+Application output, SecureCRT session logs and infrastructure system audit records support troubleshooting and investigation of administrative activities.
 
-Logs must not unnecessarily expose:
+Application logging does not replace independent audit logging within target infrastructure systems.
 
-- Passwords and private key passphrases.
-- Authentication tokens.
-- Private cryptographic keys.
-- Multi-factor authentication codes.
-- Decrypted credential resources.
-- Sensitive infrastructure information.
+Available audit information should support identification of:
 
-Terminal output and API responses may contain sensitive information even when the application does not explicitly log credentials.
+- Administrative identities.
+- Affected devices or infrastructure objects.
+- Relevant operations.
+- Operation results.
+- Unsuccessful authentication attempts.
+- Significant configuration changes.
 
-Diagnostic information must be reviewed before external distribution.
+Actual audit capabilities depend on the application operation and the affected infrastructure system.
 
-### Administrative accountability
+### Sensitive diagnostic information
 
-Application logs should complement system-level audit records.
+Logs and diagnostic output may contain sensitive infrastructure information.
 
-Relevant sources may include:
+Passwords, authentication tokens, private keys and decrypted credential information must not be unnecessarily exposed through logging or error handling.
 
-- Device authentication and command accounting.
-- Cisco ISE administrative and TACACS+ logs.
-- Infrastructure API audit logs.
-- Passbolt activity logs.
-- Directory service authentication logs.
-- Git repository change history.
+Diagnostic information must be reviewed and sanitized before being shared outside authorized environments.
 
-Local application logs must not automatically be considered tamper-resistant or authoritative audit records.
-
-Log protection and retention must follow applicable organizational requirements.
+Refer to [Troubleshooting and known limitations](Troubleshooting-and-known-limitations).
 
 ## Information handling
 
-Information processed by the application may include credentials, infrastructure configuration, network identifiers, operational records and personal account information.
+Information processed or generated by the application must be handled according to applicable organizational information security requirements.
 
-Information must be handled according to its actual classification, sensitivity and applicable confidentiality requirements.
+| Information category | Handling consideration |
+|---|---|
+| Source code | Protect integrity and review external publication. |
+| Configuration files | Protect sensitive infrastructure information and operational integrity. |
+| Network information | Restrict disclosure according to applicable information classification. |
+| Authentication credentials | Restrict access to authorized users and intended purposes. |
+| Private keys | Apply appropriate cryptographic material protection. |
+| Offline credential exports | Apply restrictive access, storage and retention controls. |
+| Logs and diagnostic output | Review and sanitize before external distribution. |
+| Backup files | Apply protection appropriate to their contents. |
 
-The application does not independently determine the formal information classification of processed information.
-
-Only information required for the intended operational purpose should be retrieved, processed or retained.
-
-Temporary files must be appropriately protected and removed when no longer required.
-
-Deletion of temporary files does not necessarily guarantee irreversible erasure of their contents.
-
-## Offline credential security
-
-Offline credential access provides limited operational continuity when connectivity to Passbolt cannot be established.
-
-> [!WARNING]
-> Offline credential exports contain decrypted authentication information in plaintext JSON format.
-
-The exports are not protected by Passbolt's ordinary resource encryption and authorization mechanisms.
-
-Offline credential exports must therefore be:
-
-- Created and accessed only by authorized personnel.
-- Stored in appropriately protected locations.
-- Protected against unauthorized disclosure and modification.
-- Retained only for a justified operational purpose.
-- Removed when no longer required.
-
-Encryption of the storage location should be considered separately from encryption of the export itself.
-
-The current plaintext export format does not provide independent cryptographic authenticity or integrity verification.
-
-Only trusted exports should be used.
-
-Offline access must not be used to circumvent target system authentication or authorization requirements.
-
-An offline credential export is not a complete Passbolt backup.
-
-Refer to [Credential management](Credential-management) for export and retrieval behavior and [Backup and recovery](Backup-and-recovery) for continuity considerations.
+The absence of authentication credentials does not independently establish that information is suitable for public disclosure.
 
 ## External publication
 
-The application separates environment-specific configuration from the Python source code to support portability and controlled external distribution.
+Source code, documentation and supporting information must be reviewed before publication in externally accessible repositories.
 
-This separation does not independently establish that source code or documentation is suitable for external publication.
+Particular attention should be given to:
 
-Before publication, relevant material must be reviewed for:
-
-- Credentials and private cryptographic material.
-- Internal system addresses and identifiers.
+- Authentication credentials.
+- Private keys and authentication tokens.
+- Internal infrastructure identifiers.
+- Network addressing and topology information.
 - Environment-specific configuration.
-- Sensitive infrastructure information.
-- Protected operational procedures.
-- Personal information.
-- Sensitive diagnostic information.
+- Sensitive operational procedures.
+- Diagnostic information.
+- Historical Git commits and repository contents.
 
-The review must consider source code, comments, docstrings, configuration examples, documentation and relevant repository history.
+Removing sensitive information from the current source code revision does not necessarily remove it from Git history, existing clones or previously distributed copies.
 
-### Git history
-
-Removing sensitive information from the current revision does not necessarily remove it from previous commits, branches, tags, forks or local repository copies.
-
-Suspected publication of credentials or cryptographic material must be evaluated as a potential information security incident.
-
-Removing the published information alone may not be sufficient. Affected credentials or keys may require replacement.
-
-Public documentation and internal operational documentation may require different levels of technical detail.
+External publication must comply with applicable organizational requirements and authorization.
 
 Refer to [Copyright and terms of use](Copyright-and-terms-of-use).
 
 ## Security-related design decisions
 
-The application contains technical design decisions that provide operational benefits while introducing additional security considerations.
-
-These decisions must remain visible and subject to review.
+The application contains technical design decisions that balance security, operational requirements and platform constraints.
 
 | Design decision | Operational benefit | Security consideration |
 |---|---|---|
-| Automatic acceptance of unknown SSH host keys | Simplifies device provisioning and connectivity. | Reduced assurance of initial device identity. |
-| Runtime credential caching | Reduces repeated authentication. | Continued exposure of credentials in process memory. |
-| Plaintext offline credential exports | Supports limited operational continuity. | Credential exposure and lack of independent cryptographic integrity verification. |
-| Automatic Python dependency maintenance | Reduces manual software maintenance. | Software supply chain and compatibility risks. |
-| Locally executed Python source code | Simplifies development and distribution. | Application-level restrictions may be bypassed through local modification. |
-| Centralized file distribution | Simplifies operational deployment. | Unauthorized modification may affect multiple users. |
-| Terminal-based automation | Supports a broad range of network devices. | Unexpected command output or timing may cause unintended behavior. |
+| Automatic acceptance of unknown SSH host keys | Simplified initial device connectivity. | Reduced first-connection identity verification. |
+| Runtime credential caching | Reduced repeated authentication. | Decrypted credentials remain available during execution. |
+| Offline credential exports | Operational continuity during Passbolt unavailability. | Plaintext credential storage and limited authenticity verification. |
+| Automatic Python dependency maintenance | Simplified dependency administration. | Software supply chain and compatibility risks. |
+| Locally executed Python source code | Maintainability and straightforward distribution. | Local modification can bypass application-level controls. |
+| Centralized file distribution | Consistent access to operational files. | Distribution integrity depends on appropriate access controls. |
+| CLI-based automation | Compatibility with network device administration. | Unexpected device responses may affect operational integrity. |
 
-The existence of a documented design decision does not establish formal risk acceptance.
+These decisions must be understood and evaluated when modifying the application or its operational environment.
 
-### Security exceptions
+Documenting a technical design decision does not constitute formal acceptance of its associated risks.
 
-Where a design decision deviates from applicable security requirements, the exception should document:
+Where required, risk acceptance must be handled through the applicable organizational process.
 
-- The affected requirement.
-- The operational justification.
-- The associated security risk.
-- Implemented compensating controls.
-- Residual risk.
-- Applicable approval or risk acceptance.
-- Conditions for reconsideration.
+## Secure development
 
-Proposed compensating controls must not be represented as implemented controls until verified.
+Security considerations must be incorporated into application development and maintenance.
 
-## Secure development and vulnerability management
+Development activities should consider:
 
-Security-related functionality must be considered during development, testing and release preparation.
+- Input and response validation.
+- Authentication and authorization.
+- Secure communication.
+- Dependency security.
+- Protection of sensitive information.
+- Predictable error handling.
+- Operational integrity.
+- Appropriate resource cleanup.
 
-Static analysis, functional testing and dependency vulnerability assessment provide complementary forms of assurance.
+Pylint, Mypy and Bandit support identification of programming errors, type inconsistencies and common security weaknesses.
 
-Pylint, Mypy and Bandit are used during application development.
+Static analysis does not independently establish that the application is secure.
 
-These tools do not independently establish that the application is free from vulnerabilities.
-
-Identified vulnerabilities should be evaluated according to their exploitability, required privileges, information exposure and potential operational impact.
-
-Security-related changes should be validated and documented through the established release process.
-
-Refer to:
-
-- [Development guidelines](Development-guidelines) for secure coding and static analysis.
-- [Testing and validation](Testing-and-validation) for security-related testing.
-- [Release management](Release-management) for controlled remediation and distribution.
+Refer to [Development guidelines](Development-guidelines) and [Testing and validation](Testing-and-validation).
 
 ## Security incidents
 
-Suspected information security incidents must be handled according to applicable organizational incident management procedures.
+Suspected unauthorized access, credential disclosure, source code modification or other security incidents must be handled according to applicable organizational incident management procedures.
 
-Application-specific incident scenarios include:
+Depending on the incident, appropriate actions may include:
 
-- Unauthorized source code or configuration modification.
-- Credential or private key exposure.
-- Compromised software dependencies.
-- Unauthorized administrative activity.
-- Exposure of sensitive diagnostic information.
-- Manipulation of offline credential exports.
-- Unexpected infrastructure changes.
+1. Restrict affected application functionality or access.
+2. Preserve relevant diagnostic information and evidence.
+3. Identify affected credentials, files and infrastructure systems.
+4. Revoke or rotate potentially exposed credentials.
+5. Investigate unauthorized configuration or source code changes.
+6. Restore trusted application and configuration versions.
+7. Verify the operational environment before resuming normal use.
 
-Depending on the incident, corrective actions may include restricting application distribution, preserving evidence, rotating credentials, investigating affected infrastructure and restoring trusted application components.
+Credential rotation must consider existing offline exports and previously retrieved credentials.
 
-Restoring application files alone does not establish that the operational environment is secure.
+Restoring a previous application version does not independently resolve credential exposure or unauthorized infrastructure changes.
 
 Refer to [Backup and recovery](Backup-and-recovery).
 
 ## Security review
 
-Significant application changes should be reviewed for their impact on:
+Application security should be reviewed when significant changes affect:
 
-- Authentication and authorization.
-- Privileged access.
-- Credential exposure.
-- Communication security and cryptographic trust.
-- Application and configuration integrity.
-- Third-party dependencies.
-- Operational safety and recovery.
-- Logging and information handling.
-- External publication.
-- Existing security-related design decisions.
+- Authentication or authorization mechanisms.
+- Passbolt integration.
+- Cryptographic functionality.
+- Certificate trust configuration.
+- External infrastructure integrations.
+- Dependency management.
+- Application distribution.
+- Offline credential functionality.
+- Administrative or destructive operations.
 
-Security requirements, implemented controls, known limitations and proposed improvements must remain distinguishable in the documentation.
+Identified risks, limitations and required corrective actions should be documented and addressed through applicable development and organizational processes.
 
-Specific responsibilities, risk acceptance and incident management authority must follow the applicable organizational governance model.
+Security-related application changes should be recorded in the `Security` category of the [Changelog](https://github.com/fredrikkungsbacka/Provisioning/blob/main/CHANGELOG.md) where applicable.
+
+## Related documentation
+
+- [Architecture](Architecture)
+- [Credential management](Credential-management)
+- [Configuration files](Configuration-files)
+- [Installation](Installation)
+- [Development guidelines](Development-guidelines)
+- [Testing and validation](Testing-and-validation)
+- [Release management](Release-management)
+- [Backup and recovery](Backup-and-recovery)
+- [Copyright and terms of use](Copyright-and-terms-of-use)
