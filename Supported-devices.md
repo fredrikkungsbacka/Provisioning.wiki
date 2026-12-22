@@ -42,6 +42,30 @@ The configuration structure must remain compatible with the application implemen
 
 Refer to [Configuration files](Configuration-files).
 
+### Model definition conventions
+
+Model definitions use explicit Boolean values to represent unavailable or disabled capabilities.
+
+Interface definitions may contain an array of interface ranges or the Boolean value `false`.
+
+Each interface range consists of three strings:
+
+- Interface name prefix.
+- First interface number.
+- Last interface number.
+
+Both interface number boundaries are inclusive.
+
+Optional management interfaces and network module definitions use `false` when they are not applicable.
+
+Configured data types must be preserved. Empty arrays, empty strings, `null` and `false` must not be treated as interchangeable values.
+
+The application derives additional runtime properties during model detection, including the detected model identifier and a comparable major/minor firmware version tuple.
+
+These derived properties should not be maintained manually in the configuration file.
+
+Refer to [Configuration files](Configuration-files) for general configuration file conventions and management procedures.
+
 ## Automatic model detection
 
 The `get_model()` function identifies the connected device and retrieves its model-specific configuration.
@@ -149,9 +173,21 @@ Complete software version comparisons must also consider maintenance releases, r
 
 Target firmware information is maintained within the model definitions in `models.json`.
 
-The firmware configuration provides information used to determine the intended software version and applicable installation behavior.
+The firmware configuration defines the intended operational software version and applicable installation characteristics.
 
-The `device_upgrade()` function provides firmware upgrade functionality.
+The `device_upgrade()` function provides firmware installation and upgrade functionality.
+
+### Target firmware version
+
+The configured target version represents the standardized operational firmware version for the device model.
+
+During provisioning, the running software version is compared against the configured target version.
+
+A version mismatch does not necessarily mean that the installed version is older than the target version.
+
+The configured target version must therefore not be interpreted exclusively as a minimum supported version.
+
+### Installation considerations
 
 Firmware management must consider:
 
@@ -162,12 +198,6 @@ Firmware management must consider:
 - Boot configuration.
 - Required reload behavior.
 - Stack and module compatibility where applicable.
-
-The target firmware version defined in `models.json` represents the intended operational version for the model.
-
-During provisioning, a difference between the detected and configured version initiates the applicable firmware management workflow.
-
-A version difference does not necessarily mean that the installed version is older than the configured version.
 
 ### Firmware validation
 
@@ -183,9 +213,9 @@ Validation should include:
 - Verification of the running software version.
 - Continued compatibility with provisioning and configuration operations.
 
-Changing a firmware definition may affect subsequent provisioning and upgrade operations without requiring a new version of `provisioning.py`.
+Changing a firmware definition may affect subsequent provisioning and firmware management operations without requiring a new version of `provisioning.py`.
 
-Refer to [Release management](Release-management).
+Refer to [Testing and validation](Testing-and-validation) and [Release management](Release-management).
 
 ## Interface management
 
@@ -292,6 +322,10 @@ Stack-related validation should include:
 
 Mixed-model stacks must not be assumed to be compatible solely because individual member models are supported.
 
+Stack detection identifies applicable stack members but does not independently establish that all members have identical hardware characteristics.
+
+Generated interface ranges must therefore be validated against the actual stack composition, particularly when members differ in interface quantities, uplink capabilities or hardware configuration.
+
 ### Horizontal stacking
 
 The `hstack` property identifies models with applicable horizontal stacking capabilities.
@@ -329,6 +363,27 @@ Refer to [Menu options](Menu-options).
 Support for a new device model should primarily be introduced through centralized model definitions and existing reusable functionality.
 
 Model-specific application logic should only be introduced where configuration alone cannot accommodate the required behavior.
+
+### Device information collection
+
+Before creating a new model definition, collect representative CLI output from the target device.
+
+The following commands may provide relevant information, depending on the device platform:
+
+| Command | Purpose |
+|---|---|
+| `show version` | Model identification and running software version. |
+| `show inventory` | Hardware and installed module identification. |
+| `show interfaces status` | Interface names, quantities and operational characteristics. |
+| `show switch` | Stack member information, where applicable. |
+| `show switch stack-ports` | Stack port status, where applicable. |
+| `show boot` | Boot configuration and software installation behavior. |
+| `show file systems` | Available file systems and storage characteristics. |
+| `dir flash:` | Existing files and available flash storage. |
+
+Command availability and output may differ between device families and software versions.
+
+Collected information should be used to establish the actual hardware characteristics rather than relying exclusively on product documentation or similarities to existing device models.
 
 ### Implementation procedure
 
