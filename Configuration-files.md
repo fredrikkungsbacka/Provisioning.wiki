@@ -25,6 +25,18 @@ Shared configuration files are maintained centrally and distributed through the 
 
 User-specific configuration is maintained locally and independently of shared configuration.
 
+### File format and encoding
+
+Configuration files are stored in JSON format and read using ISO-8859-1 (Latin-1) encoding.
+
+Standard configuration files contain a top-level `Header` object with descriptive metadata. The application removes this object when loading the configuration into memory.
+
+The application adds a runtime `status` property to indicate the result of the file-loading operation.
+
+Header metadata, including version information where present, is informational and is not used to enforce configuration compatibility.
+
+Successful loading does not imply full schema validation. Required properties and values must remain compatible with the application implementation.
+
 ## settings.json
 
 The `settings.json` file contains centralized application settings and environment-specific configuration.
@@ -40,6 +52,16 @@ Configuration areas include:
 - Passbolt integration settings.
 - Python dependency definitions.
 - Application-wide operational parameters.
+
+#### Python package management
+
+Required Python packages are defined by user group membership in `usergroups.groups`.
+
+The application combines the package requirements of the user's groups, normalizes package names, validates their format and identifies missing dependencies.
+
+Missing packages are installed during application initialization.
+
+The `upgrade_interval` property defines the interval in days after which an upgrade of managed packages may be offered. Scheduled package upgrades require user confirmation.
 
 ### Python dependencies
 
@@ -87,25 +109,19 @@ A model being defined in `models.json` does not independently establish that eve
 
 Refer to [Supported devices](Supported-devices) for model detection, firmware management and procedures for introducing new device models.
 
-## networks.json
+### networks.json
 
-The `networks.json` file contains network definitions used by the application during device provisioning.
+Defines network-specific configuration profiles.
 
-Its purpose is to maintain environment-specific network information independently of application logic.
+The management VLAN identifier is used as the primary key for selecting the applicable network profile.
 
-Network definitions support standardized selection and processing of network-related configuration.
+Network profiles determine environment-specific configuration behavior, including authentication, voice and quarantine VLAN settings.
 
-Changes to network definitions must consider:
+For operations on existing devices, the application detects the management VLAN and retrieves the corresponding network profile.
 
-- Addressing requirements.
-- Management connectivity.
-- Applicable network segments.
-- Dependencies on IP address management.
-- Existing device provisioning workflows.
+Operations requiring a network profile are aborted if the detected management VLAN is not defined.
 
-Incorrect network definitions may result in incorrect device configuration or unsuccessful management connectivity.
-
-Network definitions must remain consistent with the operational network architecture.
+Network definitions must remain consistent with the VLAN definitions in `vlans.json`.
 
 ## groups.json
 
@@ -123,50 +139,39 @@ Menu option 100 provides functionality supporting the identification of relevant
 
 Refer to [Menu options](Menu-options) and [Integrations](Integrations).
 
-## vlans.json
+### vlans.json
 
-The `vlans.json` file contains standardized VLAN identifiers and associated names.
+Defines standardized VLAN identifiers, names and associated configuration properties.
 
-Its purpose is to maintain consistent VLAN naming and configuration across supported network devices.
+VLAN definitions may include additional properties controlling device tracking, port security, DHCP snooping and eligibility for external access port configurations.
 
-The file is used by applicable VLAN-related operational workflows, including menu option 16.
+The application uses these definitions when creating VLANs and applying interface configurations.
 
-VLAN definitions must remain consistent with the operational network architecture and established segmentation requirements.
+VLAN names are assigned where they do not conflict with names already configured on the device.
 
-Changes to VLAN definitions should consider:
+A `profile` value of `false` prevents the VLAN from being selected for external access port configurations.
 
-- Existing VLAN assignments.
-- Standardized VLAN naming.
-- Applicable trunk configuration.
-- Dependencies on network segmentation.
-- Potential operational consequences.
+Changes to VLAN definitions may affect both network connectivity and security behavior.
 
-The presence of a VLAN in `vlans.json` does not establish that the VLAN is configured or available on every network device.
+### personalsettings.json
 
-Refer to [Menu options](Menu-options).
+Stores persistent, user-specific application settings.
 
-## personalsettings.json
+The file is created and maintained by the application and does not normally require manual editing.
 
-The `personalsettings.json` file contains user-specific application settings.
+| Property | Purpose |
+| --- | --- |
+| `lastrun.update` | Date of the last successful Python package upgrade. |
+| `passbolt.user_id` | Authenticated Passbolt user UUID. |
+| `passbolt.fingerprint` | OpenPGP fingerprint of the authenticated Passbolt user. |
 
-Unlike shared configuration files, this file is maintained individually for each user.
+The Passbolt identity is saved after successful authentication and MFA verification.
 
-User-specific configuration may include:
+The file does not store passwords, private keys or authentication tokens.
 
-- Personal application preferences.
-- User-specific runtime settings.
-- Passbolt identity information.
-- Information supporting application initialization and maintenance.
+If the file is missing, the application initializes an empty personal configuration and recreates the required settings as needed.
 
-The application may create or update user-specific settings during normal execution.
-
-The file must not be replaced unnecessarily when distributing new application versions.
-
-Changes to its structure must consider compatibility with existing user installations.
-
-Authentication secrets must not be stored in ordinary personal configuration data.
-
-Refer to [Credential management](Credential-management) for Passbolt identity handling.
+Personal settings must not be included in the shared application distribution.
 
 ## Configuration architecture
 
