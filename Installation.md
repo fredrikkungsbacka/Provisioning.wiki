@@ -8,7 +8,7 @@ Before proceeding, ensure that the workstation meets the requirements described 
 
 Synchronize the Network Team's shared document library from Microsoft Teams using Microsoft OneDrive.
 
-Ensure that the required software, configuration files and script files are available locally before proceeding with the installation.
+Ensure that the shared document library is accessible from Windows File Explorer before proceeding with the installation.
 
 Installation packages are located in the shared directory:
 
@@ -33,19 +33,15 @@ Navigate to:
 
 **Options → Global Options → General → Configuration Paths**
 
-Enable the personal data folder and configure its location as appropriate.
+Enable the personal data folder.
 
 ### Configuration protection
 
-Enable the SecureCRT configuration passphrase.
-
-Navigate to the **Tools** menu and configure the configuration passphrase.
+Enable the SecureCRT configuration passphrase through the **Tools** menu.
 
 The passphrase must be handled in accordance with the municipality's information security requirements.
 
 ### SSH host key handling
-
-The current installation procedure requires automatic acceptance of SSH host keys.
 
 Close SecureCRT before modifying the following configuration file:
 
@@ -57,8 +53,11 @@ Add or update the following setting:
 D:"Automatically Accept Host Keys"=00000001
 ```
 
+> [!NOTE]
+> Automatic acceptance of SSH host keys is an intentional configuration decision within the Network Team's operational environment. This facilitates automated connections to network devices, including newly provisioned equipment.
+
 > [!WARNING]
-> Automatically accepting SSH host keys reduces the ability to verify the identity of previously unknown SSH servers. This setting must only be used within the approved operational environment and should be reviewed as part of the application's security configuration.
+> Automatically accepting SSH host keys reduces the ability to verify the identity of previously unknown SSH servers. The security implications of this configuration must be understood.
 
 ## 3. Install Python
 
@@ -68,7 +67,7 @@ Run the installation script located in:
 
 `Programvara\SecureCRT\python.cmd`
 
-The installation script installs the designated 64-bit Python version for the current Windows user.
+The installation script installs the designated 64-bit Python distribution for the current Windows user.
 
 ### Verify the installation
 
@@ -83,11 +82,10 @@ where python
 Verify that:
 
 - Python is available from the command line.
-- The installed Python version meets the application requirements.
 - Python is installed for the current user.
 - The Python package manager, pip, is available.
 
-Third-party Python packages required by the provisioning script are automatically managed by the script.
+Third-party Python packages required by the provisioning script are automatically verified, installed and maintained by the script.
 
 Manual installation of individual Python packages is normally not required.
 
@@ -109,7 +107,7 @@ Open a new Windows Command Prompt and execute:
 gpg --version
 ```
 
-Verify that GnuPG is available and that the installed version meets the application requirements.
+Verify that GnuPG is installed and accessible from the command line.
 
 ## 5. Configure Passbolt
 
@@ -128,6 +126,9 @@ A valid Passbolt account and appropriate access permissions are required.
 
    `Documents\SecureCRT\Provisioning`
 
+> [!IMPORTANT]
+> The exported private key is required for the provisioning script to authenticate against Passbolt.
+
 > [!WARNING]
 > The exported private key is sensitive cryptographic material. It must be protected against unauthorized access and must not be distributed, uploaded to source code repositories or stored in unauthorized shared locations.
 
@@ -137,21 +138,33 @@ Navigate to:
 
 **Min arbetsyta → Privat** (My workspace → Private)
 
-Create the four personal credential resources required by the provisioning script.
+Create the following personal credential resources:
 
-Ensure that the resources are named correctly and contain valid credentials for their respective infrastructure systems.
+| Resource name | Purpose |
+|---|---|
+| `AD Admin` | Privileged Active Directory credentials. |
+| `AD User` | Standard Active Directory credentials. |
+| `ISE User` | Standard Cisco ISE credentials. |
+| `ISE Admin` | Privileged Cisco ISE credentials. |
+
+Each resource must contain the corresponding username and password.
+
+> [!IMPORTANT]
+> Resource names must match the names specified above exactly, as they are used by the provisioning script to identify and retrieve the appropriate credentials.
 
 ### Credential maintenance
 
-When a password used by an integrated infrastructure system is changed, update the corresponding credential resource in Passbolt.
+When the password associated with an Active Directory or Cisco ISE account is changed, update the corresponding credential resource in Passbolt.
 
-If the Passbolt private key or its protection is changed, ensure that the locally available private key remains valid.
+If the Passbolt private key or its protection is changed, export the updated private key and replace the existing local copy.
 
 ## 6. Install USB-to-serial drivers
 
 USB-to-serial drivers are required when performing operations through a physical serial console connection.
 
 Windows may automatically install the required drivers. If an adapter is not detected correctly, install the corresponding driver from the shared software directory.
+
+The following manufacturers are supported:
 
 | Manufacturer | Driver location |
 |---|---|
@@ -223,15 +236,28 @@ Ensure that any reported configuration, dependency or authentication issues are 
 
 Before considering the installation complete, verify the following:
 
-- [ ] The Network Team's shared files are synchronized and available locally.
+### Operating environment
+
+- [ ] The Network Team's shared document library is accessible.
 - [ ] SecureCRT is installed and configured correctly.
 - [ ] The SecureCRT personal data folder is enabled.
 - [ ] The SecureCRT configuration passphrase is enabled.
+- [ ] SSH host key handling is configured as specified.
 - [ ] Python is installed and accessible to the current user.
 - [ ] pip is available and functional.
 - [ ] GnuPG is installed and accessible.
-- [ ] The Passbolt private key is available where required.
-- [ ] Required personal credential resources exist in Passbolt.
+
+### Credential management
+
+- [ ] The Passbolt private key has been exported to the designated directory.
+- [ ] The `AD Admin` resource exists in Passbolt.
+- [ ] The `AD User` resource exists in Passbolt.
+- [ ] The `ISE User` resource exists in Passbolt.
+- [ ] The `ISE Admin` resource exists in Passbolt.
+- [ ] All credential resources contain valid credentials.
+
+### Operational verification
+
 - [ ] Required USB-to-serial adapters are detected correctly, where applicable.
 - [ ] The provisioning script starts without initialization errors.
 - [ ] Required infrastructure systems are accessible.
