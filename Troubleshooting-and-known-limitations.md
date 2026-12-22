@@ -142,23 +142,18 @@ Refer to [Installation](Installation) for information about configuring Passbolt
 
 ### Authentication against an infrastructure system fails
 
-Successful authentication against Passbolt does not necessarily mean that the credentials retrieved from Passbolt are valid for the target infrastructure system.
+Successful Passbolt authentication does not establish that the retrieved credentials are valid for the target infrastructure system.
 
-Verify that the corresponding credential resource contains current authentication information.
+1. Verify that the correct account is being used.
+2. Verify that the corresponding Passbolt resource contains current credentials.
+3. Verify that the account has the required target system permissions.
+4. Restart the script if previously retrieved credentials may be outdated.
 
-The following personal credential resources are used by the application:
+When an Active Directory or Cisco ISE password is changed, update the corresponding Passbolt resource.
 
-| Resource name | Associated credentials |
-|---|---|
-| `AD Admin` | Privileged Active Directory account. |
-| `AD User` | Standard Active Directory account. |
-| `ISE User` | Standard Cisco ISE account. |
-| `ISE Admin` | Privileged Cisco ISE account. |
+Avoid repeated authentication attempts with potentially invalid credentials, as this may result in account lockout.
 
-> [!IMPORTANT]
-> When the password associated with an Active Directory or Cisco ISE account is changed, the corresponding credential resource in Passbolt must also be updated.
-
-Avoid repeatedly attempting authentication with credentials that may be invalid, as this may result in account lockout.
+Refer to [Credential management](Credential-management) for required resource names and runtime credential caching.
 
 ### The exported Passbolt private key is no longer valid
 
@@ -399,45 +394,19 @@ Verify the current configuration of affected devices before repeating the operat
 
 ## Known technical limitations
 
-### SecureCRT execution environment
+| Limitation | Operational consequence | Reference |
+|---|---|---|
+| SecureCRT runtime dependency | The application requires its intended scripting environment. | [Architecture](Architecture) |
+| CLI-based automation | Device output and response timing may affect execution. | [Architecture](Architecture) |
+| Device model compatibility | Model-dependent operations require compatible model definitions. | [Supported devices](Supported-devices) |
+| External system dependencies | API and authentication changes may affect functionality independently of application releases. | [Integrations](Integrations) |
+| Automatic dependency maintenance | Python package updates may introduce compatibility issues. | [Release management](Release-management) |
+| Runtime credential caching | Retrieved credentials may become outdated during execution. | [Credential management](Credential-management) |
+| Offline credential access | Offline retrieval does not replace connectivity to required target systems. | [Credential management](Credential-management) |
+| Configuration compatibility | Valid JSON syntax does not guarantee application compatibility. | [Configuration files](Configuration-files) |
+| Partial execution | Unsuccessful operations may leave changes applied to affected systems. | [Backup and recovery](Backup-and-recovery) |
 
-The application depends on the SecureCRT Python scripting environment and its runtime objects.
-
-This introduces architectural and technical limitations that differ from those of standalone Python applications.
-
-The application must therefore be executed within its intended SecureCRT environment.
-
-### Terminal communication
-
-CLI-based automation depends on predictable command prompts, device responses and terminal behavior.
-
-Differences between device models, operating systems and software versions may affect the reliability of automated terminal communication.
-
-Timing and synchronization mechanisms are intentionally used to accommodate these differences.
-
-### Supported device models
-
-Automated device provisioning and model-specific configuration are limited to devices defined in the centralized device model configuration.
-
-A device being manufactured by Cisco does not automatically mean that it is supported by the application.
-
-### External system dependencies
-
-The availability of some operations depends on supporting infrastructure systems.
-
-Changes to external APIs, authentication mechanisms or authorization policies may affect application functionality independently of changes to the Python source code.
-
-### Offline operation
-
-Offline credential access provides limited operational continuity when Passbolt is unavailable.
-
-It does not replace connectivity to target network devices or infrastructure systems required by individual operations.
-
-### Configuration compatibility
-
-The application depends on configuration files with expected structures, property names and data types.
-
-Valid JSON syntax alone does not guarantee that a configuration file is compatible with the application.
+Known defects and temporary release-specific limitations are documented in the [Changelog](https://github.com/fredrikkungsbacka/Provisioning/blob/main/CHANGELOG.md).
 
 ## Logging and diagnostic information
 
