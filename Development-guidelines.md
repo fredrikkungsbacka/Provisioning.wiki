@@ -500,27 +500,19 @@ An API response indicating successful acceptance of a request does not necessari
 
 ### Security
 
-Error handling must not unnecessarily expose sensitive information.
+Error messages, exception handling and diagnostic output must not expose credentials, authentication tokens, private keys or other protected information.
 
-The following principles apply:
-
-- Prevent credentials and cryptographic material from being exposed through error messages.
-- Avoid including authentication tokens in logs or diagnostic output.
-- Avoid unnecessary retention of sensitive data.
-- Ensure that temporary files containing sensitive information are handled securely.
-- Provide meaningful error messages without exposing protected information.
+Refer to [Information security](Information-security) for applicable security principles and information handling requirements.
 
 ## SecureCRT-specific development
 
-Development involving SecureCRT requires consideration of its scripting environment and established operational behavior.
+Changes involving SecureCRT runtime objects, terminal communication, session management or synchronization must consider the application's established architectural constraints.
 
-Combinations of `Send()`, `WaitForString()`, `ReadString()` and `Sleep()` may be necessary to ensure reliable communication with network devices.
+Established timing and synchronization mechanisms must not be modified solely to satisfy stylistic preferences or static analysis recommendations.
 
-Established terminal communication and timing workarounds must be preserved unless alternative implementations have been validated through practical functional testing.
+Non-obvious timing requirements and compatibility workarounds should be documented close to the implementation.
 
-Static analysis findings alone are not sufficient justification for modifying these mechanisms.
-
-Refer to [Architecture](Architecture) for the underlying technical rationale.
+Refer to [Architecture](Architecture) for architectural decisions and [Testing and validation](Testing-and-validation) for practical validation requirements.
 
 ## Dependency management
 
@@ -586,20 +578,18 @@ Unrelated refactoring should be avoided when it makes functional changes more di
 
 ## Development workflow
 
-The following workflow should be applied when introducing new functionality or modifying existing functionality:
+Application changes should follow a consistent development workflow:
 
-1. Identify the technical or operational requirement.
-2. Evaluate existing functionality and architectural constraints.
-3. Identify affected functions, configuration files and integrations.
-4. Implement the required changes.
-5. Update relevant type annotations, comments and docstrings.
-6. Perform static code analysis.
-7. Review identified findings and resolve or justify them.
-8. Perform representative functional testing.
-9. Update the relevant documentation.
-10. Prepare the changes for release.
+1. Identify the required change and affected functionality.
+2. Review existing reusable functions and architectural constraints.
+3. Implement the change according to established coding conventions.
+4. Update relevant comments and docstrings.
+5. Perform applicable static analysis.
+6. Perform functional and regression testing.
+7. Update affected documentation.
+8. Prepare the change for release.
 
-Refer to [Testing and validation](Testing-and-validation) and [Release management](Release-management) for additional information.
+Refer to [Testing and validation](Testing-and-validation) and [Release management](Release-management) for subsequent validation and release activities.
 
 ## Documentation maintenance
 
