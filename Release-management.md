@@ -2,241 +2,134 @@
 
 ## Overview
 
-Release management defines how changes to the Cisco Provisioning Script are versioned, validated, documented and distributed to users.
+Release management ensures that application changes are identified, validated, documented and distributed in a controlled manner.
 
-The objective is to ensure that application updates are introduced in a controlled and predictable manner while maintaining operational reliability, security, compatibility and continuity.
+A release may include changes to the Python source code, configuration files, supported devices, infrastructure integrations, dependencies, installation procedures or documentation.
 
-A release may include changes to:
-
-- Python source code.
-- Application configuration.
-- Device model definitions.
-- Network definitions.
-- Infrastructure system integrations.
-- Python dependencies.
-- Installation procedures.
-- Supporting files.
-- Application documentation.
-
-Release management should remain proportionate to the scope and potential operational impact of individual changes.
+The release process should be proportionate to the operational impact and complexity of the included changes.
 
 ## Version management
 
-Each released version of the application must have a unique version identifier.
+The application uses Calendar Versioning ([CalVer](https://calver.org/)) rather than Semantic Versioning.
 
-Version information is maintained within the Python module docstring and is used to identify the application version during execution.
-
-Version identifiers provide traceability and establish the chronological order of application releases.
-
-### Version numbering
-
-The application follows [Calendar Versioning (CalVer)](https://calver.org/).
-
-The version numbering convention is:
+The version identifier follows the format:
 
 `YYYY.M.N`
 
 | Component | Description |
 |---|---|
-| `YYYY` | Year of release. |
-| `M` | Month of release. |
+| `YYYY` | Calendar year. |
+| `M` | Calendar month. |
 | `N` | Sequential release number within the month. |
 
 Examples:
 
-| Version | Description |
-|---|---|
-| `2027.1.1` | First release in January 2027. |
-| `2027.1.2` | Second release in January 2027. |
-| `2027.2.1` | First release in February 2027. |
+- `2027.1.1`
+- `2027.1.2`
+- `2027.2.1`
 
-The sequential release number is incremented for each subsequent release within the same calendar month and reset when a new release month begins.
+Version identifiers must be unique and must not be reused for different application revisions.
 
-The version identifier represents the release date and sequence rather than the technical significance or backward compatibility of the included changes.
+The version identifier does not independently communicate the significance of a change or guarantee backward compatibility.
 
-The application does not use Semantic Versioning (SemVer).
-
-Compatibility changes, security improvements and other significant operational changes are communicated through the changelog.
+Compatibility changes and required user actions must be documented in the changelog.
 
 ### Version consistency
 
-The application version should be consistent across applicable release information, including:
+The application version is maintained in the module docstring of `provisioning.py`.
 
-- Python module docstring.
-- Changelog entries.
+Where applicable, the same version identifier should be used in:
+
+- The changelog.
 - Git tags.
-- GitHub releases.
-- Test documentation.
-- Distributed release packages.
+- GitHub Releases.
+- Test records.
+- Release communication.
+- Distribution and recovery references.
 
-Released versions must remain identifiable after subsequent changes have been introduced.
-
-A previously released version identifier must not be reused for different source code.
-
-Historical application versions are documented in [CHANGELOG.md](https://github.com/fredrikkungsbacka/Provisioning/blob/main/CHANGELOG.md).
+The distributed source code must correspond to the intended release version.
 
 ## Version control
 
-Git and GitHub are used to maintain the application's source code history and support controlled development.
+GitHub is used for application source code version control and development history.
 
-Version control provides:
+Changes should be committed with clear and descriptive English commit messages.
 
-- Traceability of source code changes.
-- Identification of changes between versions.
-- Preservation of historical implementations.
-- Support for code review.
-- Recovery of previous application versions.
-- Documentation of technical decisions.
-- Identification of changes associated with operational issues.
+Unrelated changes should be separated into individual commits where practical.
 
-Changes should be committed regularly and associated with descriptive commit messages.
+Development branches may be used for significant changes that require isolation from the main development branch.
 
-### Commit messages
-
-Commit messages should clearly describe the purpose of the change.
-
-Messages should:
-
-- Be written in English.
-- Use concise and descriptive wording.
-- Identify the affected functionality where relevant.
-- Describe the purpose of the change.
-- Avoid vague descriptions.
-- Group related changes where practical.
-
-Examples of descriptive commit messages:
-
-```text
-Improve Passbolt authentication error handling
-Add support for additional switch models
-Correct VLAN validation in menu option 16
-Improve SecureCRT terminal synchronization
-Update Python dependency definitions
-Refactor endpoint management functions
-Update installation documentation
-```
-
-Avoid messages that provide insufficient context, such as:
-
-```text
-Update
-Fix
-Changes
-New version
-```
-
-A commit should preferably represent a logically related set of changes.
-
-### Development branches
-
-Development branches may be used when changes require extended development, isolated testing or review before being introduced into the operational application.
-
-Examples of changes suitable for separate branches include:
-
-- Major functionality additions.
-- Infrastructure integration redesign.
-- Authentication changes.
-- Significant architectural changes.
-- Experimental functionality.
-- Changes affecting multiple operational workflows.
-
-A complex branching model is not required for routine maintenance.
-
-The selected branching approach should support controlled development without introducing unnecessary administrative complexity.
+Credentials, private keys, offline credential exports and protected environment-specific information must not be committed to unauthorized repositories.
 
 ### Git tags
 
-Git tags should be used to identify released versions of the application.
+Git tags should be used to identify specific released source code revisions.
 
-Tags should correspond to the application version identifier.
-
-Examples:
-
-```text
-2027.1.1
-2027.1.2
-2027.2.1
-```
-
-An annotated tag may be created using:
+An annotated release tag can be created using:
 
 ```bash
 git tag -a 2027.1.1 -m "Release 2027.1.1"
 git push origin 2027.1.1
 ```
 
-Release tags should identify the exact source code revision associated with a released version.
+The tag should identify the final validated release commit.
 
-Existing release tags should not be moved or reused.
+Published release tags should not be reassigned to different commits. Corrections should receive a new version identifier.
 
-## Change documentation
+## Changelog
 
-All notable changes to the application are documented in [CHANGELOG.md](https://github.com/fredrikkungsbacka/Provisioning/blob/main/CHANGELOG.md), maintained within the application's GitHub repository.
+The [Changelog](https://github.com/fredrikkungsbacka/Provisioning/blob/main/CHANGELOG.md) is the authoritative source of notable historical application changes.
 
-The changelog is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), with project-specific adaptations.
-
-The changelog is the authoritative source of historical application changes.
-
-It provides a chronological record of application development, functional changes, compatibility changes, corrected defects, operational considerations and security improvements.
+Its structure is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with an additional `Caveat` category for application-specific operational considerations.
 
 ### Change categories
 
-The following categories are used:
+The following categories are used in the established order.
 
-| Category | Description |
+| Category | Purpose |
 |---|---|
-| Added | New functionality and capabilities. |
-| Changed | Changes to existing functionality or behavior. |
-| Fixed | Corrections of identified defects. |
-| Caveat | Important considerations, limitations, prerequisites or actions required by users. |
-| Security | Security-related improvements and corrections. |
-| Removed | Functionality, dependencies or compatibility support that has been removed. |
-
-The `Caveat` category is a project-specific extension to the Keep a Changelog convention.
+| `Added` | New functionality and capabilities. |
+| `Changed` | Changes to existing functionality or behavior. |
+| `Fixed` | Corrected defects and unintended behavior. |
+| `Caveat` | Important operational considerations, limitations and required user actions. |
+| `Security` | Security-related improvements and corrections. |
+| `Removed` | Removed functionality, dependencies or compatibility support. |
 
 Categories without relevant changes may be omitted.
 
-### Operational considerations
+### Caveats
 
-The `Caveat` category is particularly important for changes that require awareness or action from users and maintainers.
+The `Caveat` category should be used when users or maintainers need particular information to operate a release successfully or securely.
 
 Examples include:
 
-- Changes requiring additional configuration.
-- Changes to authentication procedures.
-- Required actions following an application update.
-- Known compatibility limitations.
-- Temporary operational restrictions.
+- Required configuration changes.
+- Modified authentication procedures.
 - Required manual intervention.
-- Changes affecting established operational workflows.
-- Known issues originating from external software or infrastructure systems.
+- Compatibility limitations.
+- Temporary operational restrictions.
+- Changes affecting established workflows.
+- Known issues originating from external systems.
 
-The category should be used when information is necessary for successful or secure operational use of a release.
+A caveat may accompany an entry in another change category when additional operational guidance is required.
 
 ### Changelog maintenance
 
-The following principles apply:
+Changelog entries should:
 
-- Document all notable changes associated with a release.
-- Maintain entries in reverse chronological order.
-- Use the application's established version numbering convention.
-- Categorize changes according to their nature.
-- Write entries in clear and concise English.
-- Describe changes from an operational or technical perspective.
-- Identify changes affecting existing operational workflows.
-- Identify changes to compatibility and prerequisites.
-- Document required user actions under the Caveat category.
-- Format function names, filenames and configuration properties using inline code where appropriate.
+- Be maintained in reverse chronological order.
+- Use the established application version identifier.
+- Describe notable changes in clear and concise English.
+- Explain operational consequences where relevant.
+- Identify compatibility changes and required user actions.
 - Avoid unnecessary duplication of Git commit history.
 - Preserve historical release information.
 
-Changes to the application version and its corresponding changelog entry should be committed together as part of release preparation.
+The application version and corresponding changelog entry should be committed together during release preparation.
 
-Historical changelog entries should generally be preserved rather than rewritten to reflect current implementation or terminology.
+Historical entries should not be rewritten merely to reflect current implementation or terminology.
 
 ### Changelog template
-
-The following template reflects the established changelog structure:
 
 ```markdown
 ## YYYY.M.N
@@ -266,287 +159,200 @@ The following template reflects the established changelog structure:
 - Removed functionality or compatibility support.
 ```
 
-Only categories relevant to the individual release need to be included.
+Only relevant categories need to be included.
 
-### GitHub releases
+## Documentation responsibilities
 
-GitHub Releases may be used to communicate significant application releases.
+Different development and documentation mechanisms serve different purposes.
 
-Where release notes are published separately, they should be based on the corresponding changelog entry rather than maintained as an independent change history.
-
-Additional release-specific information may be included where necessary, such as:
-
-- Upgrade instructions.
-- Required configuration changes.
-- Migration procedures.
-- Operational considerations.
-- Recovery instructions.
-- Supporting release artifacts.
-
-The changelog remains the authoritative source of historical application changes.
-
-### Documentation responsibilities
-
-Different documentation mechanisms serve different purposes.
-
-| Documentation | Purpose |
+| Source | Purpose |
 |---|---|
 | Git commit history | Detailed technical history of source code changes. |
-| Changelog | Authoritative chronological history of notable application changes. |
-| Git tags | Identification of specific released source code revisions. |
-| GitHub Releases | Optional publication and communication of individual releases. |
-| GitHub Issues | Tracking of defects, limitations and development requirements. |
-| GitHub Wiki | Documentation of current application behavior, architecture and operational procedures. |
+| `CHANGELOG.md` | Authoritative history of notable application changes. |
+| Git tags | Identification of released source code revisions. |
+| GitHub Releases | Optional release publication and communication. |
+| GitHub Issues | Optional tracking of defects and development requirements. |
+| GitHub Wiki | Documentation of current functionality, architecture and operational procedures. |
 
-The Wiki should describe the current application rather than duplicate historical release information maintained in the changelog.
+GitHub Releases may be used for significant releases.
+
+Where separate release notes are published, they should be based on the corresponding changelog entry rather than maintained as an independent change history.
+
+The Wiki should describe current application behavior and must not unnecessarily duplicate historical changelog entries.
+
+Refer to the documentation principles on [Home](Home).
 
 ## Release preparation
 
-Before preparing a new release, the scope of the included changes should be established.
+Release preparation should establish the scope, operational impact and compatibility of the included changes.
 
-Release preparation should include:
+Before distribution:
 
 1. Identify the changes included in the release.
-2. Identify affected application functions and operational workflows.
-3. Identify affected configuration files.
-4. Evaluate dependency and compatibility implications.
-5. Evaluate information security implications.
-6. Assign the release version identifier.
-7. Perform applicable static code analysis.
-8. Perform representative functional and regression testing.
-9. Resolve or document outstanding findings.
-10. Update the changelog.
-11. Update relevant Wiki documentation.
-12. Identify required user actions.
-13. Establish appropriate recovery procedures.
-14. Commit the validated release changes.
-15. Create the corresponding Git tag where applicable.
+2. Identify affected functions, configuration files and integrations.
+3. Evaluate compatibility and security implications.
+4. Assign the release version identifier.
+5. Perform appropriate static analysis and functional testing.
+6. Resolve or document outstanding findings.
+7. Update the changelog and affected Wiki documentation.
+8. Identify required user actions and recovery considerations.
+9. Commit the final validated source code.
+10. Create the corresponding Git tag where applicable.
 
-The final source code revision intended for distribution must correspond to the validated release.
+The final revision intended for distribution must correspond to the validated release.
+
+Changes introduced after validation must be evaluated and retested where necessary.
 
 Refer to [Development guidelines](Development-guidelines) and [Testing and validation](Testing-and-validation).
 
-## Release validation
-
-A release must be evaluated against the applicable validation requirements before operational distribution.
-
-Validation should consider:
-
-- Application startup.
-- Configuration compatibility.
-- Dependency availability.
-- Credential management.
-- Authorization.
-- Modified operational functionality.
-- Existing functionality affected by shared changes.
-- Infrastructure system integrations.
-- Supported network devices.
-- Information security.
-- Recovery options.
-
-The required validation scope depends on the potential operational impact of the included changes.
-
-Outstanding issues and incomplete testing must be evaluated before release.
-
-Known limitations should be documented in the changelog when they may affect operational use of the released version.
-
-Persistent limitations should also be reflected in [Troubleshooting and known limitations](Troubleshooting-and-known-limitations).
-
-Refer to [Testing and validation](Testing-and-validation) for detailed validation guidance.
-
 ## Configuration compatibility
 
-The application depends on external configuration files that must remain compatible with the Python source code.
+The application depends on external configuration files that may evolve independently of the Python source code.
 
-Changes to the following files may require coordinated release management:
+Changes affecting configuration structures, required properties, data types or file dependencies must be evaluated before distribution.
 
-| File | Purpose |
-|---|---|
-| `settings.json` | Application and environment-specific configuration. |
-| `models.json` | Supported network device models and characteristics. |
-| `networks.json` | Network definitions. |
-| `groups.json` | Cisco ISE group definitions. |
-| `vlans.json` | Centralized VLAN definitions. |
-| `personalsettings.json` | User-specific application configuration. |
+Relevant configuration files include:
 
-### Coordinated changes
+- `settings.json`
+- `models.json`
+- `networks.json`
+- `groups.json`
+- `vlans.json`
+- `personalsettings.json`
 
-When changes to the source code introduce new configuration requirements, the corresponding configuration changes must be prepared and validated together with the application.
-
-This includes changes to:
-
-- Required properties.
-- Property names.
-- Data types.
-- Configuration structures.
-- Supported values.
-- System identifiers.
-- Dependency definitions.
-- File locations.
-
-The distribution process must consider the risk of temporarily combining incompatible versions of the application and its configuration files.
-
-Where practical, configuration changes should be introduced in a manner that maintains compatibility during the transition between application versions.
+Shared configuration changes should be coordinated with the corresponding application release.
 
 ### Backward compatibility
 
 Backward compatibility should be maintained where practical.
 
-When backward compatibility cannot be maintained:
+When incompatible configuration changes are introduced:
 
-- Identify the affected configuration files.
-- Document the required changes.
-- Provide migration instructions where necessary.
-- Communicate the compatibility requirements.
-- Preserve previous configuration versions for recovery.
-- Validate the updated configuration before operational use.
-
-Significant compatibility changes should be documented in the changelog.
-
-Required user actions should be documented under the `Caveat` category.
+- Document the affected files and properties.
+- Provide migration instructions where required.
+- Preserve compatible previous versions for recovery.
+- Validate the new application and configuration combination.
+- Document required user actions under `Caveat` in the changelog.
 
 ### User-specific configuration
 
-Changes affecting `personalsettings.json` require particular consideration because this file is maintained individually for each user.
+Changes affecting `personalsettings.json` require particular consideration because the file is maintained individually for each user.
 
-Existing user-specific settings should be preserved where practical.
+Existing settings should be preserved where practical.
 
-Application updates must not unnecessarily overwrite or remove personal configuration.
+Application updates must not unnecessarily overwrite or remove user-specific configuration.
 
-Where migration is required, the migration behavior and its consequences should be documented.
+Where migration is required, its behavior and consequences should be documented.
 
 Refer to [Configuration files](Configuration-files).
 
-## Dependency management and releases
+## Dependency management
 
-The application includes functionality for automatic verification, installation and maintenance of third-party Python packages.
+The application automatically verifies, installs and maintains required Python packages.
 
-Dependency changes may therefore occur independently of application source code releases.
+Managed dependencies are defined in `settings.json`.
 
-This introduces an additional compatibility consideration.
+Dependency updates may occur independently of application source code releases.
 
-Identical application versions may operate with different installed dependency versions on individual workstations.
+Consequently, identical application versions may operate with different dependency versions on individual workstations.
 
 ### Dependency changes
 
-Changes to required Python packages should be evaluated with regard to:
+Changes to managed dependencies should consider:
 
-- Compatibility with the supported Python environment.
-- Compatibility with existing application functionality.
-- Changes to package APIs.
-- Security implications.
-- Licensing requirements.
+- Python runtime compatibility.
+- Existing application functionality.
+- Package API changes.
+- Security and licensing implications.
 - Transitive dependencies.
 - Availability of required package versions.
 
-New or removed dependencies must be reflected in the centralized dependency configuration.
+Added and removed dependencies must be reflected in the centralized dependency configuration.
 
-Significant changes to dependency requirements or dependency management behavior should be documented in the changelog.
+Significant changes to dependency requirements or package management behavior should be documented in the changelog.
 
 ### Dependency reproducibility
 
-Where practical, significant releases should retain information about the dependency versions used during validation.
+For significant releases, information about the Python environment used during validation should be retained where practical.
 
-Installed package versions can be retrieved using:
+Installed package versions can be inspected using:
 
 ```cmd
 python -m pip list
 ```
 
-A more detailed dependency snapshot can be generated using:
+A dependency snapshot can be generated using:
 
 ```cmd
-python -m pip freeze
+python -m pip freeze > python-dependencies.txt
 ```
 
-The Python environment used during validation should also be identifiable.
+The snapshot should originate from the Python environment used by the application.
 
-Such information may support troubleshooting, compatibility analysis and recovery.
+A dependency snapshot may include unrelated packages and does not necessarily represent the application's complete dependency requirements.
 
-A dependency snapshot does not necessarily represent the application's complete dependency configuration and may include unrelated packages installed in the same Python environment.
+Retaining a snapshot does not imply that package versions must be permanently restricted.
 
-Retaining a dependency snapshot does not imply that all package versions must be permanently restricted.
+### Dependency regressions
 
-### Dependency-related incidents
+If an automatically updated dependency introduces an operational issue, identify the affected package and version before selecting a corrective action.
 
-If an automatically updated dependency introduces an operational issue, the affected package and version should be identified.
-
-Possible corrective actions include:
+Possible actions include:
 
 - Updating the affected application functionality.
 - Adjusting the centralized dependency configuration.
 - Temporarily restricting the affected package version.
-- Restoring a previously validated dependency version.
-- Temporarily restricting affected functionality until compatibility has been restored.
+- Restoring a previously validated dependency environment.
+- Temporarily restricting affected functionality.
 
-Corrective actions should consider both operational reliability and information security.
+Any corrective action must consider the application's automatic dependency maintenance behavior.
 
-Restoring a previous application version does not necessarily restore the Python dependency environment associated with that version.
+Restoring a previous application version does not automatically restore its previous dependency environment.
 
-Any dependency recovery procedure must also consider the application's automatic package maintenance behavior.
+Refer to [Backup and recovery](Backup-and-recovery) for dependency recovery procedures and [Information security](Information-security) for software supply chain risks.
 
 ## Compatibility management
 
-Compatibility with the operational environment must be considered throughout release preparation and validation.
+Release validation should consider the components affected by the included changes.
 
-Relevant compatibility areas include:
-
-| Area | Considerations |
+| Area | Compatibility considerations |
 |---|---|
-| Windows | Operating system behavior and local execution environment. |
-| SecureCRT | Scripting functionality, runtime objects and terminal communication. |
-| Python | Language features and runtime compatibility. |
-| Python dependencies | Package availability, compatibility and security. |
-| GnuPG | Cryptographic operations and credential management. |
-| Network devices | Supported models and hardware characteristics. |
-| Network operating systems | CLI behavior and supported functionality. |
-| Infrastructure systems | API availability and compatibility. |
-| Authentication | Supported authentication and authorization mechanisms. |
-| Configuration files | Compatible structures, properties and data types. |
+| Windows | Local execution environment. |
+| SecureCRT | Python scripting, runtime objects and terminal communication. |
+| Python | Language features and runtime behavior. |
+| Python dependencies | Package APIs and dependency compatibility. |
+| GnuPG | Cryptographic operations and Passbolt integration. |
+| Network devices | Model-specific capabilities and CLI behavior. |
+| Infrastructure systems | API compatibility and authentication. |
+| Configuration files | Required properties, structures and data types. |
 
-Introduction or removal of support for specific software versions or device models should be documented in the changelog.
+Current compatibility requirements should be maintained in [Requirements](Requirements) and [Supported devices](Supported-devices).
 
-Current operational requirements should be reflected in [Requirements](Requirements) and [Supported devices](Supported-devices).
-
-Historical compatibility information should remain available through the changelog.
+Historical compatibility changes should be maintained in the changelog.
 
 ## Release distribution
 
-The application and its shared configuration files are distributed through the Network Team's shared document library.
+The operational application and shared configuration files are distributed through the Network Team's shared document library.
 
-Users access the shared files locally through OneDrive synchronization.
+Users access the distributed files locally through OneDrive synchronization.
 
-The distribution process should ensure that:
-
-- The intended application version is distributed.
-- Required shared configuration files are available.
-- Application and configuration versions are compatible.
-- Required supporting files are available.
-- Users are informed of significant operational changes.
-- Required installation or migration instructions are communicated.
-- Previous validated versions remain recoverable.
-
-Development versions should not unintentionally replace the operational application.
-
-### Separation of development and operational distribution
-
-The development and operational distribution environments serve different purposes.
+### Distribution environments
 
 | Environment | Purpose |
 |---|---|
-| Development environment | Implementation, maintenance and testing of application changes. |
-| GitHub repository | Source code version control and change history. |
+| Development environment | Implementation and testing of application changes. |
+| GitHub repository | Source code version control. |
 | GitHub Wiki | Application documentation. |
-| Shared document library | Distribution of the operational application and environment-specific configuration. |
-| Local workstation | Execution of the application and storage of user-specific configuration. |
+| Shared document library | Operational application and configuration distribution. |
+| Local workstation | Application execution and user-specific configuration. |
 
-Only versions intended for operational use should be introduced into the shared operational distribution location.
+Development revisions should not unintentionally replace the operational application.
 
-Environment-specific files must be maintained in accordance with applicable information security requirements.
+Only revisions intended for operational use should be introduced into the shared distribution location.
 
 ### Distribution contents
 
-Depending on the scope of the release, distribution may include:
+Depending on the release, distribution may include:
 
 - `provisioning.py`
 - Shared JSON configuration files.
@@ -555,74 +361,58 @@ Depending on the scope of the release, distribution may include:
 - Installation resources.
 - Release-specific instructions.
 
-User-specific configuration files, private keys, credentials and offline credential data must not be included in general release distributions.
+User-specific configuration, private keys, credentials and offline credential exports must not be included in general release distributions.
 
 ### Distribution consistency
 
-Application source code and required configuration changes should be distributed in a coordinated manner.
+Application source code and required configuration changes should be distributed as compatible sets.
 
-Particular attention should be given to changes that introduce incompatible configuration structures or new file dependencies.
+OneDrive synchronization does not guarantee simultaneous delivery of all updated files.
 
-Where simultaneous distribution cannot be guaranteed, appropriate measures should be considered to prevent execution with incompatible combinations of files.
+Changes introducing incompatible configuration structures or new file dependencies require particular consideration.
+
+Where coordinated distribution cannot be guaranteed, appropriate measures should be considered to prevent execution with incompatible file combinations.
 
 ### Distribution verification
 
 Following distribution, verify that:
 
-- The intended application version is accessible through the shared document library.
-- Required configuration files are available.
-- Required supporting files are available.
-- The application initializes successfully from the distributed location.
-- Applicable release-specific functionality remains operational.
-- No unintended sensitive information has been included.
+- The intended application version is available.
+- Compatible configuration and supporting files are available.
+- The application initializes from the distributed location.
+- Representative affected functionality operates as expected.
+- No unintended sensitive information has been distributed.
 
-OneDrive synchronization should not be considered evidence that all users have received the updated files.
+Successful synchronization on one workstation does not establish that all users have received the release.
 
 ## User communication
 
-Users should be informed when a release introduces changes that affect their operational workflows.
+Users should be informed when a release affects established operational workflows.
 
-Communication should be proportionate to the significance of the release.
+Communication should identify relevant changes, required actions, known limitations and any temporary operational restrictions.
 
-Examples of changes that may require communication include:
-
-- New menu options.
-- Changes to existing menu options.
-- Modified operational procedures.
-- Changes to authentication.
-- Changes to installation requirements.
-- Required configuration updates.
-- Known compatibility limitations.
-- Security-related changes.
-- Temporary restrictions affecting operational functionality.
-
-The changelog should serve as the primary reference for release-related changes.
-
-Information requiring particular attention should be documented under the `Caveat` category.
+The changelog is the primary reference for release-related changes.
 
 Additional communication may be required when users need to perform specific actions before or after updating.
 
-Routine maintenance changes that do not affect operational behavior may require less extensive communication.
+Routine maintenance changes without operational consequences may require less extensive communication.
 
 ## Post-release verification
 
-Following operational distribution, the released version should be evaluated for unexpected behavior.
+Following operational distribution, evaluate the released version for unexpected behavior.
 
-Post-release verification may include:
+Particular attention should be given to:
 
-- Successful application startup.
-- Successful credential retrieval.
-- Correct menu presentation.
-- Representative operational execution.
-- Availability of supporting infrastructure integrations.
+- Application initialization.
+- Credential retrieval.
+- Menu presentation.
+- Modified operational functionality.
+- Affected infrastructure integrations.
 - User-reported issues.
-- Unexpected errors associated with modified functionality.
 
-Identified issues should be evaluated according to their operational impact.
+Significant defects should be investigated and documented.
 
-Where necessary, affected functionality should be restricted until corrective actions have been implemented.
-
-Significant defects should be documented and tracked through an appropriate issue management mechanism.
+Affected functionality may need to be restricted until corrective actions have been implemented.
 
 Refer to [Troubleshooting and known limitations](Troubleshooting-and-known-limitations).
 
@@ -630,217 +420,77 @@ Refer to [Troubleshooting and known limitations](Troubleshooting-and-known-limit
 
 A hotfix is a release intended to address an issue requiring expedited correction.
 
-Examples include:
+Examples include critical startup failures, authentication failures, integration regressions, incorrect device configuration and security vulnerabilities.
 
-- Application startup failures.
-- Authentication failures.
-- Critical integration failures.
-- Incorrect device configuration.
-- Security vulnerabilities.
-- Significant operational regressions.
+Hotfix releases should:
 
-Hotfix releases should be limited to the changes required to address the identified issue.
-
-Unrelated enhancements and refactoring should be avoided.
+- Be limited to the required corrective changes.
+- Avoid unrelated enhancements and refactoring.
+- Receive appropriate functional and regression testing.
+- Receive a new version identifier.
+- Be documented in the changelog.
+- Be distributed through the established operational distribution location.
 
 Expedited release preparation does not remove the requirement for appropriate validation.
 
-A hotfix must receive a new version identifier and be documented in the changelog using the established change categories.
+## Release rollback
 
-A separate version numbering convention is not required for hotfix releases.
+A release may need to be withdrawn or replaced if it introduces significant operational or security issues.
 
-## Release recovery
+Application rollback should restore a previously validated combination of:
 
-Previous validated application versions should remain available to support recovery when a newly released version introduces operational issues.
-
-Recovery may involve restoring:
-
-- A previous Python source code version.
-- Compatible shared configuration files.
+- Application source code.
+- Compatible configuration files.
 - Required supporting files.
-- Previously validated Python dependency versions.
+- Compatible dependencies where necessary.
 
-### Application rollback
+Before restoring a previous release, evaluate its compatibility with current infrastructure systems, device firmware, authentication mechanisms and security requirements.
 
-Before restoring a previous application version:
-
-1. Identify the affected release and reported issue.
-2. Review the changelog to identify relevant changes.
-3. Identify a suitable previously validated version.
-4. Evaluate configuration compatibility.
-5. Evaluate dependency compatibility.
-6. Evaluate changes to supporting infrastructure systems.
-7. Evaluate information security implications.
-8. Restore the required compatible application files.
-9. Verify application initialization.
-10. Validate representative operational functionality.
-11. Communicate the recovery action to affected users.
+A previous version must not automatically be considered suitable merely because it was previously operational.
 
 > [!IMPORTANT]
-> Restoring a previous application version does not reverse configuration changes already applied to network devices or supporting infrastructure systems.
+> Application rollback does not reverse changes already applied to network devices or supporting infrastructure systems.
 
-Operational changes resulting from unsuccessful application execution must be investigated and recovered separately.
+Operational recovery must be performed separately according to the actual state of the affected systems.
 
-### Operational recovery
-
-Operational recovery concerns changes already applied to network devices or supporting infrastructure systems.
-
-Depending on the affected operation, recovery may involve:
-
-- Restoring network device configuration.
-- Correcting infrastructure system records.
-- Restoring DNS records.
-- Correcting IP address allocations.
-- Restoring endpoint or device information.
-- Re-establishing monitoring functionality.
-- Completing partially executed operations.
-
-The current state of affected systems must be established before corrective actions are initiated.
-
-Automatic rollback must not be assumed to be available or appropriate.
-
-### Recovery limitations
-
-A previous application version may no longer be operationally compatible if:
-
-- Infrastructure system APIs have changed.
-- Authentication mechanisms have changed.
-- Configuration structures have changed.
-- Python dependencies are incompatible.
-- Required software versions are no longer available.
-- Security requirements prevent the use of previous implementations.
-
-Application rollback must therefore be evaluated rather than assumed to be universally applicable.
-
-Refer to [Backup and recovery](Backup-and-recovery).
-
-## Release security
-
-Release preparation and distribution must consider applicable information security requirements.
-
-### Source code repositories
-
-The application architecture separates environment-specific configuration from the Python source code.
-
-This separation supports portability and controlled external distribution.
-
-However, source code and associated documentation may still contain sensitive information.
-
-The following information must not be included in public repositories or unauthorized release packages:
-
-- Passwords.
-- Authentication tokens.
-- Private cryptographic keys.
-- Offline credential data.
-- Personal configuration files.
-- Sensitive infrastructure information.
-- Protected operational logs.
-- Sensitive API responses.
-- Unapproved environment-specific configuration.
-
-Repository visibility and access permissions must be appropriate for the information being maintained.
-
-### External distribution
-
-Application components intended for external distribution must be reviewed before publication.
-
-The review should consider:
-
-- Hardcoded environment-specific values.
-- Internal system identifiers.
-- Infrastructure configuration details.
-- Authentication information.
-- Sensitive comments and docstrings.
-- Example configuration files.
-- Historical source code changes.
-- Changelog entries.
-- Wiki documentation.
-- Supporting release artifacts.
-
-Removing sensitive information from the current source code does not necessarily remove it from Git history.
-
-### Security-related releases
-
-Changes addressing security vulnerabilities should be documented under the `Security` category in the changelog.
-
-Publicly available release documentation must not unnecessarily disclose sensitive infrastructure information or details that could facilitate exploitation.
-
-Previous application versions containing security vulnerabilities or sensitive information must be handled according to applicable information security requirements.
-
-Refer to [Information security](Information-security) and [Copyright and terms of use](Copyright-and-terms-of-use).
+Refer to [Backup and recovery](Backup-and-recovery) for recovery procedures.
 
 ## Release checklist
 
-The following checklist should be adapted to the scope and operational impact of the individual release.
+The following checklist should be adapted to the scope and operational impact of each release.
 
-### Preparation
+### Preparation and validation
 
-- [ ] Release scope established.
-- [ ] Affected functionality identified.
-- [ ] Configuration changes identified.
-- [ ] Dependency implications evaluated.
-- [ ] Compatibility implications evaluated.
+- [ ] Release scope and affected functionality identified.
+- [ ] Version identifier assigned.
+- [ ] Configuration and dependency compatibility evaluated.
 - [ ] Security implications evaluated.
-- [ ] Application version assigned.
+- [ ] Applicable static analysis completed.
+- [ ] Required functional and regression testing completed.
+- [ ] Outstanding findings resolved or documented.
 
-### Validation
+### Documentation and version control
 
-- [ ] Applicable static code analysis completed.
-- [ ] Identified findings resolved or justified.
-- [ ] Modified functionality tested.
-- [ ] Relevant regression testing completed.
-- [ ] Configuration compatibility verified.
-- [ ] Dependency compatibility verified.
-- [ ] Operational outcomes verified.
-- [ ] Outstanding issues evaluated.
-- [ ] Recovery procedures available.
-
-### Documentation
-
-- [ ] Application version information updated.
 - [ ] Changelog updated.
-- [ ] Changes categorized according to established conventions.
-- [ ] Required user actions documented.
-- [ ] Known limitations documented.
-- [ ] Relevant Wiki documentation updated.
-- [ ] Release notes prepared, where applicable.
+- [ ] Required user actions documented under `Caveat`.
+- [ ] Affected Wiki documentation updated.
+- [ ] Final validated revision committed.
+- [ ] Git tag created where applicable.
+- [ ] Previous compatible version remains recoverable.
 
-### Publication and distribution
+### Distribution and verification
 
-- [ ] Release contents reviewed for sensitive information.
-- [ ] Validated source code changes committed.
-- [ ] Git release tag created, where applicable.
-- [ ] GitHub Release published, where applicable.
-- [ ] Previous validated version recoverable.
-- [ ] Application and supporting files distributed.
-- [ ] Configuration compatibility maintained during distribution.
-
-### Post-release verification
-
-- [ ] Distributed application version verified.
-- [ ] Application initialization verified.
-- [ ] Representative operational functionality verified.
-- [ ] Required user communication completed.
-- [ ] Reported release-related issues evaluated.
+- [ ] Intended application and configuration combination distributed.
+- [ ] Distribution contents reviewed for sensitive information.
+- [ ] Significant changes communicated to users.
+- [ ] Application startup verified from the distributed location.
+- [ ] Representative affected functionality verified.
+- [ ] Post-release issues evaluated.
 
 ## Continuous improvement
 
-Release management practices should evolve alongside the application.
+Operational incidents, compatibility issues, unsuccessful releases and user feedback should be used to improve release preparation and validation.
 
-Operational incidents, compatibility issues and unsuccessful releases should be evaluated to identify opportunities for improvement.
+Release procedures should remain proportionate to the application's operational requirements and should not introduce unnecessary administrative complexity.
 
-Where practical, identified issues should result in improvements to:
-
-- Application functionality.
-- Development practices.
-- Testing procedures.
-- Dependency management.
-- Configuration compatibility.
-- Release preparation.
-- Distribution procedures.
-- Recovery capabilities.
-- Documentation.
-
-Release management should support reliable operational use without introducing unnecessary administrative overhead.
-
-The objective is to maintain a predictable, traceable, secure and recoverable application lifecycle.
+Significant changes to the release process should be reflected in this documentation.
