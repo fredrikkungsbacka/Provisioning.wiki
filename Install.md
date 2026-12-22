@@ -10,7 +10,7 @@ D:"Automatically Accept Host Keys"=00000001
 3. Enable Personal data folder:  
 Options --> Global Options --> General --> Configuration Paths
 4. Enable Configuration Passphrase under Tools
-5. Install Python as an administrator  
+5. Install Python:
 From "Programvara\SecureCRT\python.cmd"  
 
 ## GnuPG
