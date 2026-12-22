@@ -2,413 +2,291 @@
 
 ## Overview
 
-Backup and recovery capabilities are essential to maintaining the operational continuity of the Cisco Provisioning Script.
+The Cisco Provisioning Script depends on application source code, configuration files, workstation software, authentication information and supporting infrastructure systems.
 
-The application depends on multiple components maintained across different systems and storage locations.
+Recovery requires a compatible combination of these components rather than restoration of the Python source code alone.
 
-Recovery of the Python source code alone may therefore not be sufficient to restore complete application functionality.
+This document describes backup requirements, recovery procedures and operational recovery limitations specific to the application.
 
-Backup and recovery procedures should consider:
-
-- Application source code.
-- Shared configuration files.
-- User-specific configuration.
-- Application documentation.
-- Installation resources.
-- Python dependencies.
-- SecureCRT configuration.
-- Cryptographic material.
-- Credential management.
-- Supporting operational data.
-- External infrastructure system dependencies.
-
-The objective is to maintain a predictable, secure and recoverable operational environment.
-
-## Recovery principles
-
-The following principles apply:
-
-- Critical application components must remain recoverable.
-- Recovery procedures should be documented and periodically validated.
-- Backup requirements should reflect the importance and sensitivity of individual components.
-- Backup data must be protected against unauthorized access, modification and deletion.
-- Application and configuration compatibility must be considered during recovery.
-- Sensitive information must not be unnecessarily duplicated.
-- Recovery should use trusted and validated sources.
-- Recovery procedures must not introduce unnecessary information security risks.
-- Synchronization and version control must not automatically be considered substitutes for independent backups.
-- Successful restoration of files does not establish that the application is operational.
-
-Recovery is considered complete when the required application functionality has been verified.
+Applicable organizational backup, retention and information security requirements take precedence over this documentation.
 
 ## Recovery scope
 
-The application recovery architecture consists of three primary areas.
+Recovery is divided into four distinct areas.
 
 | Recovery area | Purpose |
 |---|---|
-| Application recovery | Restore application source code, shared configuration, documentation and supporting files. |
-| Execution environment recovery | Restore the local workstation environment required to execute the application. |
-| Operational recovery | Recover infrastructure changes resulting from unsuccessful or partially completed operations. |
+| Application recovery | Restore a functional application version and compatible configuration. |
+| Workstation recovery | Recreate the local execution environment. |
+| Credential recovery | Restore authorized access to required authentication information. |
+| Operational recovery | Recover from unsuccessful or unintended infrastructure changes. |
 
-These recovery areas are related but require different procedures.
+Application recovery does not automatically reverse changes previously applied to network devices or supporting infrastructure systems.
 
-## Backup scope
+## Backup inventory
 
-The following table identifies the primary components that should be considered when establishing backup and recovery capabilities.
+The following components should be considered when establishing backup and recovery capabilities.
 
-| Component | Primary location | Recovery source |
+| Component | Primary location | Recovery method |
 |---|---|---|
-| `provisioning.py` | GitHub and shared document library | Git repository or validated release copy. |
+| `provisioning.py` | GitHub repository | Git repository backup. |
 | `CHANGELOG.md` | GitHub repository | Git repository backup. |
-| GitHub Wiki | Separate GitHub Wiki repository | Wiki repository backup. |
-| `settings.json` | Shared document library | Protected configuration backup or version history. |
-| `models.json` | Shared document library | Protected configuration backup or version history. |
-| `networks.json` | Shared document library | Protected configuration backup or version history. |
-| `groups.json` | Shared document library | Protected configuration backup or version history. |
-| `vlans.json` | Shared document library | Protected configuration backup or version history. |
-| `personalsettings.json` | User-specific storage | Protected user configuration backup or recreation. |
+| Development configuration | GitHub repository | Git repository backup. |
+| GitHub Wiki | Separate Wiki repository | Independent Git repository backup. |
+| `settings.json` | Shared document library | Protected file backup or version history. |
+| `models.json` | Shared document library | Protected file backup or version history. |
+| `networks.json` | Shared document library | Protected file backup or version history. |
+| `groups.json` | Shared document library | Protected file backup or version history. |
+| `vlans.json` | Shared document library | Protected file backup or version history. |
+| `personalsettings.json` | User-specific storage | Protected backup or recreation. |
 | SecureCRT configuration | Configured SecureCRT directories | Protected configuration backup. |
 | Installation resources | Shared document library | Approved software distribution source. |
-| Python dependencies | Local Python environment | Dependency configuration and package repositories. |
-| Passbolt resources | Passbolt | Passbolt platform recovery procedures. |
-| Passbolt private key | Protected user-specific storage | Authorized key backup or account recovery procedure. |
-| Offline credential exports | Approved protected storage | Authorized credential export. |
-| Operational logs | Local log directory | Protected log retention where required. |
+| Python dependencies | Local Python environment | Reinstallation and dependency information. |
+| Passbolt resources | Passbolt | Platform-specific recovery procedures. |
+| Passbolt private key | Protected user-specific storage | Authorized key backup or account recovery. |
+| Offline credential exports | Protected storage | Authorized credential export. |
+| Operational logs | Local log directory | Protected retention where required. |
+| Generated private keys and certificate packages | Designated output locations | Applicable certificate and key management procedures. |
 
-The appropriate backup method and retention period may differ between components.
+Backup frequency and retention should reflect operational requirements, information sensitivity and applicable organizational policies.
 
 ## Source code backup
 
-GitHub is used to maintain the application's source code and development history.
+GitHub maintains the application source code and development history.
 
-Git provides access to previous revisions and supports recovery of earlier application versions.
+An independent repository backup should be maintained to reduce dependency on continued access to the remote repository.
 
-However, access to the remote GitHub repository should not be the only available recovery mechanism.
+### Create a repository backup
 
-An independent repository backup should be maintained where required to protect against:
-
-- Accidental repository deletion.
-- Unauthorized repository modification.
-- Loss of repository access.
-- Incorrect Git history modifications.
-- Service unavailability.
-- Loss of administrative control.
-
-### Repository backup
-
-A complete Git repository backup should preserve the relevant repository references and associated commit history.
-
-A mirror clone can be created using:
+Create a mirror of the primary Git repository:
 
 ```bash
 git clone --mirror https://github.com/fredrikkungsbacka/Provisioning.git
-```
-
-An existing mirror can be updated using:
-
-```bash
-git remote update
-```
-
-A portable Git bundle can be generated from the mirrored repository:
-
-```bash
+cd Provisioning.git
 git bundle create ../Provisioning-backup.bundle --all
-```
-
-The bundle can be validated using:
-
-```bash
 git bundle verify ../Provisioning-backup.bundle
 ```
 
-Backup files should be stored separately from the active development repository.
+The resulting bundle contains the Git references and associated history available in the local mirror.
 
-### Repository recovery
+Store the bundle separately from the active repository.
 
-A Git bundle can be restored to a new local repository using:
+### Update an existing backup
+
+From the directory containing the existing mirror:
+
+```bash
+cd Provisioning.git
+git remote update
+git bundle create ../Provisioning-backup.bundle --all
+git bundle verify ../Provisioning-backup.bundle
+```
+
+Use unique or dated backup filenames where historical recovery points must be preserved.
+
+Updating a mirror does not replace the need to retain previous independent backups.
+
+### Restore the repository
+
+Restore the bundle into a new local repository:
 
 ```bash
 git clone Provisioning-backup.bundle Provisioning-restored
+cd Provisioning-restored
+git fsck --full
+git log --oneline --all
+git branch --all
+git tag --list
 ```
 
-The restored repository should be inspected before being used as a replacement for the operational repository.
+Verify the expected source code, commit history, branches, tags and changelog before using the restored repository.
 
-Verification should include:
+If a complete mirror is required for repository reconstruction, use:
 
-- Repository accessibility.
-- Expected commit history.
-- Required branches.
-- Release tags, where applicable.
-- Application source code.
-- Changelog availability.
-- Required repository files.
+```bash
+git clone --mirror Provisioning-backup.bundle Provisioning-restored.git
+```
 
-A Git repository backup does not necessarily include GitHub Issues, pull requests, release attachments, repository permissions or other GitHub-specific service metadata.
+Restoration to a remote repository must be performed separately and under controlled conditions.
 
-These components require separate consideration where they are operationally important.
+### Repository backup limitations
+
+A Git repository backup does not automatically preserve:
+
+- GitHub Issues and pull request metadata.
+- GitHub release attachments.
+- Repository permissions and settings.
+- GitHub Actions secrets and variables.
+- Uncommitted local changes.
+- Externally hosted files.
+- Git LFS objects, where applicable.
+
+These components require separate recovery arrangements where operationally relevant.
 
 ## Documentation backup
 
 The GitHub Wiki is maintained in a separate Git repository.
 
-Backing up the application's primary Git repository does not automatically include the Wiki.
+Backing up the primary application repository does not include the Wiki.
 
-### Wiki repository backup
-
-The Wiki repository can be cloned independently:
+### Create a Wiki backup
 
 ```bash
 git clone --mirror https://github.com/fredrikkungsbacka/Provisioning.wiki.git
-```
-
-A portable backup can be generated from the mirrored Wiki repository:
-
-```bash
+cd Provisioning.wiki.git
 git bundle create ../Provisioning-wiki-backup.bundle --all
-```
-
-The backup can be validated using:
-
-```bash
 git bundle verify ../Provisioning-wiki-backup.bundle
 ```
 
-The Wiki backup should preserve:
+### Update an existing Wiki backup
+
+From the directory containing the existing mirror:
+
+```bash
+cd Provisioning.wiki.git
+git remote update
+git bundle create ../Provisioning-wiki-backup.bundle --all
+git bundle verify ../Provisioning-wiki-backup.bundle
+```
+
+Retain historical backup files where required.
+
+### Restore the Wiki
+
+```bash
+git clone Provisioning-wiki-backup.bundle Provisioning-wiki-restored
+cd Provisioning-wiki-restored
+git fsck --full
+git log --oneline --all
+```
+
+Verify:
 
 - Markdown documentation pages.
 - Page history.
-- Sidebar configuration.
-- Footer configuration.
-- Images and supporting files stored within the Wiki repository.
+- `_Sidebar.md`.
+- `_Footer.md`.
+- Images and supporting files stored in the repository.
+- Internal documentation links.
 
-Externally hosted images, attachments and referenced documentation are not automatically included.
+Externally hosted images, attachments and linked resources are not included in the Wiki repository backup.
 
 ### GitHub Desktop
 
-GitHub Desktop may be used to maintain a local clone of the Wiki repository.
+The Wiki repository can also be cloned through GitHub Desktop using its repository URL:
 
-The local repository can be updated by retrieving changes from the remote repository.
+```text
+https://github.com/fredrikkungsbacka/Provisioning.wiki.git
+```
 
-When backing up a local Git repository directory, the complete directory, including its hidden `.git` directory, must be preserved if repository history is required.
+Use GitHub Desktop to fetch and pull changes before creating a backup.
 
-A local clone that is continuously synchronized should not be considered an independent historical backup.
+A file-based backup of the local repository must include the hidden `.git` directory to preserve locally available Git history.
 
-### Documentation recovery
+A standard local clone may not contain all remote references and should not be considered equivalent to a mirror backup.
 
-Following restoration of the Wiki repository, verify:
+## Shared configuration recovery
 
-- Availability of documentation pages.
-- Internal page links.
-- Sidebar navigation.
-- Footer information.
-- Embedded images.
-- Markdown formatting.
-- Consistency with the operational application.
+The operational application depends on centrally maintained configuration files.
 
-Documentation recovery should preserve both current documentation and relevant historical information.
+Application source code and configuration files should be backed up as compatible sets.
 
-## Shared configuration backup
+### Shared document library
 
-Shared configuration files are essential to the application's operational functionality.
+The operational application and its supporting files are distributed through the Network Team's shared document library and synchronized locally through OneDrive.
 
-The separation of application source code and environment-specific configuration means that recovering the source code alone may not restore a functional application.
+> [!IMPORTANT]
+> File synchronization is not an independent backup mechanism.
 
-The following files require particular consideration:
+Accidental deletion, corruption, unauthorized modification and incompatible configuration changes may also be synchronized.
 
-- `settings.json`
-- `models.json`
-- `networks.json`
-- `groups.json`
-- `vlans.json`
+Document library version history and recovery functionality may provide additional protection, subject to configured retention and recovery capabilities.
 
-These files should be recoverable independently of the operational distribution location.
+### Restore shared application files
 
-### Configuration version history
-
-Previous configuration versions should remain available to support:
-
-- Recovery from accidental modification.
-- Recovery from invalid configuration changes.
-- Investigation of operational issues.
-- Restoration of compatible application versions.
-- Traceability of technical changes.
-- Comparison of historical configuration values.
-
-Configuration version history may be maintained through approved version control, document library version history or dedicated backup mechanisms.
-
-### Configuration consistency
-
-Application source code and shared configuration files must remain compatible.
-
-When restoring a previous application version, evaluate whether corresponding configuration versions must also be restored.
-
-A recovery point should provide sufficient information to identify compatible combinations of:
-
-- Application source code.
-- Shared configuration files.
-- Required supporting files.
-- Relevant dependency information.
-
-Restoring individual files from unrelated recovery points may introduce incompatible configuration structures.
-
-### Configuration recovery
-
-Following restoration of shared configuration files:
-
-1. Verify that all required files are available.
-2. Validate JSON syntax.
-3. Verify required properties and data types.
-4. Verify compatibility with the intended application version.
+1. Identify the intended application version.
+2. Identify compatible versions of the shared configuration files.
+3. Restore the required application and supporting files.
+4. Verify JSON syntax and required configuration properties.
 5. Verify environment-specific configuration values.
-6. Verify access permissions.
-7. Perform application startup validation.
-8. Test representative operational functionality.
+6. Verify file integrity and access permissions.
+7. Confirm synchronization to representative workstations.
+8. Validate application startup and affected functionality.
 
-Refer to [Configuration files](Configuration-files).
+Individual files should not be restored from unrelated recovery points without evaluating compatibility.
 
-## Shared document library recovery
-
-The operational application and its supporting files are distributed through the Network Team's shared document library.
-
-OneDrive synchronization provides local access to these files.
-
-### Synchronization limitations
-
-Synchronization provides file availability but does not independently guarantee recoverability.
-
-Unwanted changes may also be synchronized, including:
-
-- Accidental file deletion.
-- Incorrect configuration changes.
-- File corruption.
-- Unauthorized modifications.
-- Malicious encryption.
-- Replacement with incompatible application versions.
-
-Document library version history and recovery functionality may provide additional protection, subject to the configured retention and recovery capabilities.
-
-These capabilities should be evaluated against the application's operational continuity requirements.
-
-### Distribution recovery
-
-When recovering the operational distribution location:
-
-- Identify the intended application version.
-- Restore compatible shared configuration files.
-- Restore required supporting files.
-- Verify file integrity and access permissions.
-- Confirm that the restored files are available through the shared document library.
-- Verify synchronization to representative workstations.
-- Validate application initialization and operational functionality.
-
-Users should be informed when recovery activities affect the operational application.
+Refer to [Configuration files](Configuration-files) and [Release management](Release-management).
 
 ## User-specific configuration recovery
 
-User-specific application configuration is maintained separately from shared application files.
+User-specific settings are maintained separately from shared application files.
 
-This includes `personalsettings.json` and other locally maintained application settings.
+This includes `personalsettings.json`.
 
-User-specific configuration should be recoverable where its loss would cause significant operational disruption.
+User-specific configuration may be restored from a protected backup or recreated through application initialization and installation procedures.
 
-However, not all user-specific information necessarily requires backup.
+Before restoring user-specific configuration, verify:
 
-Configuration that can be safely recreated or automatically rediscovered may be recovered through application initialization.
-
-### Recovery considerations
-
-User-specific configuration recovery should consider:
-
-- Compatibility with the current application version.
-- User identity information.
-- Local file locations.
-- User-specific preferences.
-- Access permissions.
-- Information sensitivity.
+- Correct user identity.
+- Application version compatibility.
+- Local file paths.
+- File permissions.
 - Availability of required authentication resources.
 
-Configuration belonging to one user must not be restored into another user's environment without appropriate review.
+Configuration belonging to another user must not be restored without appropriate review.
 
-Where configuration cannot be recovered, it should be recreated using the approved application initialization and installation procedures.
+Recreation is preferable where configuration can be safely regenerated and historical settings are not required.
 
-## SecureCRT configuration recovery
+## SecureCRT recovery
 
-SecureCRT provides the application's execution environment and maintains configuration associated with operational workflows.
+SecureCRT provides the application's execution environment.
 
-Recovery of SecureCRT configuration may include:
+Recovery should include applicable configuration and personal data directories.
 
-- Saved sessions.
-- Session Manager configuration.
+Relevant configuration includes:
+
+- Saved sessions and Session Manager configuration.
 - Button Bar definitions.
-- Global application settings.
-- Default session settings.
+- Global and default session settings.
 - Keyword highlighting definitions.
 - Logging preferences.
 - SSH host key information.
 - Personal data configuration.
 - Script execution settings.
 
-### Configuration protection
+### Restore SecureCRT configuration
 
-SecureCRT configuration may contain sensitive infrastructure information and authentication-related data.
+1. Install SecureCRT according to the current installation procedure.
+2. Close SecureCRT before restoring configuration files.
+3. Restore configuration and personal data to their intended locations.
+4. Provide the configuration passphrase where required.
+5. Start SecureCRT.
+6. Verify saved sessions, Button Bar definitions and script references.
+7. Verify Python scripting support.
+8. Verify applicable SSH security and logging settings.
 
-Backups must therefore be protected according to their contents.
+SecureCRT configuration backups may contain sensitive infrastructure information and authentication-related data.
 
-Where a configuration passphrase is used, authorized recovery of the configuration may require the corresponding passphrase.
+The configuration passphrase must not be stored in an unprotected form alongside the backup.
 
-The passphrase must not be stored in an unprotected form alongside the configuration backup.
-
-### Configuration restoration
-
-SecureCRT configuration should be restored to the appropriate configuration and personal data locations.
-
-Following restoration, verify:
-
-- Successful SecureCRT startup.
-- Access to saved sessions.
-- Correct configuration directory.
-- Correct personal data directory.
-- Python scripting support.
-- Button Bar functionality.
-- Script file references.
-- Logging configuration.
-- Applicable SSH security settings.
+Following suspected compromise, previously trusted SSH host key information must be evaluated before restoration.
 
 Refer to [Installation](Installation).
 
 ## Python environment recovery
 
-The application uses a locally installed Python environment with automatically maintained third-party dependencies.
+The preferred recovery approach is to recreate a compatible Python environment rather than restore the complete Python installation directory.
 
-The preferred recovery approach is to recreate a compatible Python environment rather than rely exclusively on a backup of the complete Python installation directory.
+### Restore Python
 
-### Python recovery prerequisites
+1. Install Python using the approved installation procedure.
+2. Verify that Python and `pip` are available to the current user.
+3. Verify SecureCRT's Python scripting support.
+4. Start the application.
+5. Allow the application to verify and install required dependencies.
+6. Validate representative operational functionality.
 
-Recovery requires:
-
-- An approved Python installation source.
-- A compatible Python version.
-- A functional `pip` installation.
-- Access to the required Python packages.
-- Compatible dependency configuration.
-- Appropriate installation permissions.
-- Required certificate trust.
-
-### Environment restoration
-
-A Python environment can be recovered by:
-
-1. Installing Python according to the approved installation procedure.
-2. Verifying that Python is accessible to the current user.
-3. Verifying that `pip` is functional.
-4. Verifying SecureCRT's Python scripting support.
-5. Starting the application.
-6. Allowing the application's dependency management functionality to verify and install required packages.
-7. Validating representative application functionality.
-
-The Python installation can be verified using:
+Verify the local Python installation from Windows Command Prompt:
 
 ```cmd
 python --version
@@ -416,156 +294,108 @@ python -m pip --version
 where python
 ```
 
-Installed package consistency can be evaluated using:
+Check installed package dependency consistency:
 
 ```cmd
 python -m pip check
 ```
 
-### Dependency recovery
+The Python interpreter used from Command Prompt must also be compatible with the interpreter used by SecureCRT.
 
-Dependency version information retained during release validation may assist in recreating a previously validated environment.
+### Dependency snapshots
 
-Such information may include:
+A dependency snapshot may assist in reconstructing a previously validated Python environment.
 
-- Python version.
-- Installed package versions.
-- Dependency snapshots.
-- Known compatibility restrictions.
-- Required package repositories.
+Create a snapshot using:
 
-Automatic dependency maintenance may introduce package versions that differ from those used during previous application validation.
+```cmd
+python -m pip freeze > python-dependencies.txt
+```
 
-Dependency recovery must therefore consider the application's package maintenance behavior.
+Where appropriate, restore packages from a previously validated snapshot:
+
+```cmd
+python -m pip install -r python-dependencies.txt
+python -m pip check
+```
+
+A snapshot should originate from the intended application environment and be reviewed before restoration.
+
+A dependency snapshot is not a backup of Python or the package installation files.
+
+The application's automatic dependency maintenance may subsequently introduce newer package versions.
 
 Restoring the Python source code does not automatically restore the associated dependency versions.
 
 Refer to [Release management](Release-management).
 
-## Installation resource recovery
+## Installation resources
 
-Installation resources should remain available independently of individual user workstations.
+Required installation resources should remain available independently of individual workstations.
 
-Relevant resources may include:
+Relevant resources include:
 
 - SecureCRT installation packages.
-- Python installation packages.
-- Python installation scripts.
+- Python installation packages and installation scripts.
 - GnuPG installation packages.
 - USB serial adapter drivers.
 - Required supporting scripts.
 - Approved certificate trust files.
 - SecureCRT keyword highlighting definitions.
 
-Installation resources should originate from trusted and approved sources.
-
 Previously retained installation packages should be evaluated for compatibility and security before reuse.
 
-Recovery procedures should not depend exclusively on the continued availability of a specific externally hosted installation package.
-
-Refer to [Installation](Installation).
+Refer to [Installation](Installation) for the current installation procedure.
 
 ## Credential recovery
 
-Credential recovery requires particular consideration because authentication information is essential to operational functionality and subject to additional information security requirements.
+Passbolt is the authoritative source of personal and shared credential resources.
 
-Credential recovery must distinguish between:
+Recovery of the Passbolt platform, its database, encryption material and access permissions must follow the platform's established recovery procedures.
 
-- Recovery of the Passbolt platform.
-- Recovery of an individual Passbolt account.
-- Recovery of exported private key material.
-- Recovery of personal credential resources.
-- Recovery of shared credential resources.
-- Controlled offline credential access.
+Application backups do not replace Passbolt platform backups.
 
-### Passbolt platform recovery
+### User credential recovery
 
-Recovery of the Passbolt platform is outside the direct responsibility of the Cisco Provisioning Script.
+When recovering an individual user's credential access:
 
-The Passbolt platform should be covered by its own backup, recovery and operational continuity procedures.
+1. Verify access to the user's Passbolt account.
+2. Recover or export the required private key.
+3. Verify availability of the corresponding private key passphrase.
+4. Restore the private key to the intended protected location.
+5. Verify access to required personal and shared credential resources.
+6. Verify multi-factor authentication.
+7. Validate application authentication and credential retrieval.
 
-These procedures should consider the components required to restore the service and its encrypted credential resources.
+Where the private key or account cannot be recovered, the applicable Passbolt account recovery or re-enrollment procedure must be followed.
 
-The application must not be considered a replacement for Passbolt platform backups.
-
-### Personal credential recovery
-
-Personal credential resources should normally be recovered through Passbolt and the relevant target infrastructure systems.
-
-If a personal credential is unavailable or invalid, recovery may require:
-
-- Restoring authorized access to Passbolt.
-- Recovering the user's Passbolt account.
-- Resetting the affected target system password.
-- Updating the corresponding Passbolt resource.
-- Exporting replacement private key material where necessary.
-
-Personal credentials must not be recovered by using another user's authentication information.
-
-### Private key recovery
-
-The exported Passbolt private key is essential to the application's online credential retrieval functionality.
-
-Loss of the local key file may require a new export from Passbolt or use of the approved Passbolt account recovery procedure.
-
-Private key backups, where maintained, must be:
-
-- Appropriately protected.
-- Restricted to authorized access.
-- Associated with the correct user.
-- Maintained in accordance with applicable key management requirements.
-
-Private key backups must not be included in ordinary shared application backups.
-
-Recovery of a private key does not necessarily restore access if the corresponding account, passphrase or resource permissions are unavailable.
-
-### Shared credential recovery
-
-Shared credential resources should normally be recovered through the Passbolt platform.
-
-Where Passbolt is unavailable, an authorized offline export may provide limited operational continuity.
-
-The export must contain the device credential information required by the intended application operations.
-
-Personal credentials must be entered manually during offline credential retrieval.
+Private keys, passwords and recovery information must not be included in ordinary source code or configuration backups.
 
 Refer to [Credential management](Credential-management).
 
 ## Offline operational continuity
 
-The application supports offline credential retrieval when the required connection to Passbolt cannot be established.
+The application supports offline credential retrieval when connectivity to Passbolt cannot be established.
 
-This functionality is intended to support limited operational continuity during service or connectivity disruptions.
-
-Offline functionality requires a previously generated compatible credential export.
+Offline functionality requires a previously generated compatible credential export and the required personal authentication information.
 
 ### Preparation
 
-Offline continuity preparation should consider:
+Offline continuity preparation should include:
 
 - Availability of a current authorized export.
-- Secure storage of the export.
+- Protected storage of the export.
 - Access by authorized personnel.
 - Availability of required personal credentials.
 - Compatibility with the operational application.
-- Availability of target devices and supporting infrastructure systems.
-
-Offline functionality should be periodically validated under controlled conditions.
-
-### Security considerations
-
-Offline credential exports contain decrypted credential information.
+- Periodic validation under controlled conditions.
 
 > [!WARNING]
-> Offline credential exports are plaintext JSON files and must be protected against unauthorized access, disclosure and modification.
+> Offline credential exports contain decrypted authentication information in plaintext JSON format.
 
-An offline export is not a complete Passbolt backup.
+Offline exports must be protected according to [Information security](Information-security).
 
-It does not preserve the complete Passbolt security model, resource permissions, encrypted resource structures or platform configuration.
-
-Offline credential exports should be managed according to their operational purpose and information sensitivity.
-
-### Offline recovery limitations
+### Limitations
 
 Offline credential access does not restore:
 
@@ -573,412 +403,206 @@ Offline credential access does not restore:
 - Network connectivity.
 - Infrastructure system availability.
 - Target system authorization.
-- Revoked credentials.
-- Current Passbolt resource permissions.
-- Application source code.
-- Shared configuration files.
+- Revoked or changed credentials.
+- Application source code or configuration files.
 
-Offline credential retrieval only provides an alternative source of authentication information.
+An offline credential export is not a complete Passbolt backup.
+
+Refer to [Credential management](Credential-management) for the actual offline retrieval procedure.
 
 ## Workstation recovery
 
-Workstation recovery may be required following:
-
-- Hardware failure.
-- Operating system reinstallation.
-- Workstation replacement.
-- User profile corruption.
-- Application configuration loss.
-- Software incompatibility.
-- Information security incidents.
+Workstation recovery may be required following hardware failure, workstation replacement, operating system reinstallation or user profile corruption.
 
 ### Recovery procedure
-
-A complete workstation recovery should consider the following sequence:
 
 1. Establish an approved and functional Windows environment.
 2. Restore access to the Network Team's shared document library.
 3. Configure OneDrive synchronization.
-4. Install SecureCRT.
-5. Restore or recreate SecureCRT configuration.
-6. Install Python.
-7. Install GnuPG.
-8. Install required USB serial adapter drivers.
-9. Restore or recreate user-specific application configuration.
-10. Restore authorized access to Passbolt.
-11. Export or recover the user's Passbolt private key.
-12. Verify required personal and shared credential resources.
-13. Verify application and configuration availability.
-14. Start the application.
-15. Verify dependency management.
-16. Validate authentication and authorization.
-17. Perform representative operational tests.
+4. Install SecureCRT and restore or recreate its configuration.
+5. Install Python, GnuPG and required USB serial adapter drivers.
+6. Restore or recreate user-specific application configuration.
+7. Restore authorized Passbolt access and private key availability.
+8. Verify application and shared configuration availability.
+9. Start the application and verify dependency management.
+10. Validate authentication, authorization and representative operations.
 
-Recovery activities should follow the current [Installation](Installation) and [Requirements](Requirements) documentation.
-
-### Workstation recovery validation
-
-The recovered workstation should be validated before unrestricted operational use.
-
-Validation should include applicable functionality:
-
-- Application startup.
-- Main menu presentation.
-- User authorization.
-- Passbolt authentication.
-- Credential retrieval.
-- SSH connectivity.
-- Serial console connectivity.
-- SecureCRT session management.
-- Infrastructure system integrations.
-- Read-only operational functions.
-- Controlled configuration operations where appropriate.
+Follow the current [Requirements](Requirements) and [Installation](Installation) documentation.
 
 Successful installation of individual software components does not establish that the complete execution environment is operational.
 
 ## Application recovery
 
-Application recovery concerns restoration of a functional application version following a software-related issue.
-
-Examples include:
-
-- Incorrect application changes.
-- Incompatible configuration changes.
-- Dependency-related failures.
-- Authentication regressions.
-- Integration failures.
-- Accidental file modification.
-- Corrupted application files.
+Application recovery restores a functional application version following a software, configuration or dependency-related failure.
 
 ### Recovery procedure
 
-1. Identify the affected application version.
-2. Identify the reported issue and affected functionality.
-3. Review the changelog and relevant source code changes.
-4. Identify a suitable previously validated version.
-5. Evaluate configuration compatibility.
-6. Evaluate dependency compatibility.
-7. Evaluate external system compatibility.
-8. Evaluate security implications.
-9. Restore the required application and supporting files.
-10. Verify application initialization.
-11. Validate affected functionality.
-12. Communicate the recovery action where required.
+1. Identify the affected application version and functionality.
+2. Review the changelog and relevant source code changes.
+3. Identify a suitable previously validated version.
+4. Evaluate configuration, dependency and integration compatibility.
+5. Evaluate security implications of restoring an earlier version.
+6. Restore the compatible application and supporting files.
+7. Verify application initialization.
+8. Validate affected functionality.
+9. Communicate the recovery action where required.
 
-Application recovery should restore a compatible combination of components rather than an arbitrary historical source code revision.
+A previous application version may no longer be compatible with current infrastructure APIs, credentials, firmware or security requirements.
 
-Refer to [Release management](Release-management).
+Refer to [Release management](Release-management) for release rollback considerations.
 
 ## Operational recovery
 
 Operational recovery concerns changes already applied to network devices and supporting infrastructure systems.
 
-The application performs operations across multiple independent systems.
+The application must not be assumed to provide transactional rollback across independent systems.
 
-A failure during execution may therefore leave infrastructure in a partially modified state.
+Restoring a previous application version does not reverse previously executed operations.
 
-> [!IMPORTANT]
-> Restoring a previous version of the application does not reverse changes already applied to network devices or external infrastructure systems.
+### Partial execution
 
-### Recovery assessment
+An unsuccessful operation may leave some changes applied while other activities remain incomplete.
 
-Before initiating operational recovery:
+For example, device provisioning may successfully allocate an IP address and configure a network device before registration in a supporting infrastructure system fails.
 
-- Identify the affected operation.
-- Identify the target devices and systems.
-- Establish which operational steps completed successfully.
-- Identify incomplete or unsuccessful steps.
-- Review available logs and diagnostic information.
-- Determine the actual current state.
-- Establish the intended final state.
-- Evaluate the consequences of repeating the operation.
-- Identify appropriate corrective actions.
+Repeating the complete provisioning operation without investigating the actual state may introduce duplicate records, conflicting configuration or additional disruption.
 
-The application must not be assumed to provide transactional rollback across independent infrastructure systems.
+### Recovery procedure
+
+1. Stop further execution of the affected operation where appropriate.
+2. Identify the target device and affected infrastructure systems.
+3. Review available application logs and terminal output.
+4. Establish which changes were successfully applied.
+5. Identify incomplete or uncertain activities.
+6. Verify the actual state of each affected system.
+7. Determine whether changes should be completed, corrected or reversed.
+8. Perform controlled recovery actions.
+9. Verify operational functionality and consistency between systems.
+10. Document significant findings where required.
+
+Relevant systems may include:
+
+| System | Recovery considerations |
+|---|---|
+| Network device | Running configuration, startup configuration, firmware and management connectivity. |
+| Cisco ISE | Network device records, endpoint records and authentication behavior. |
+| SolarWinds IPAM | IP address reservations and allocation status. |
+| SolarWinds monitoring | Device registration and monitoring status. |
+| Cisco Catalyst Center | Device inventory and management status. |
+| DNS | Record availability and correctness. |
+| Passbolt | Credential availability and consistency with target systems. |
+
+The appropriate recovery actions depend on the operation and actual system state.
 
 ### Device configuration recovery
 
-Recovery of network device configuration may require:
+Recovery of network device configuration should follow established device-specific recovery procedures.
 
-- Retrieval of the current running configuration.
-- Comparison with the intended configuration.
-- Restoration of a previously validated configuration.
-- Correction of individual configuration elements.
-- Restoration of management connectivity.
-- Verification of interface and VLAN configuration.
-- Verification of authentication behavior.
-- Verification of configuration persistence.
+Before destructive or high-impact operations, appropriate recovery capabilities should be available.
 
-Device configuration recovery must follow the applicable network operational procedures.
+These may include:
 
-### Infrastructure system recovery
+- Previously retained device configuration.
+- Console connectivity.
+- Compatible firmware images.
+- Boot recovery procedures.
+- Access to required administrative credentials.
+- Recovery of associated infrastructure system records.
 
-Recovery of supporting infrastructure system changes may require corrective actions within:
+The application does not replace infrastructure-level configuration backup or disaster recovery mechanisms.
 
-- Cisco Identity Services Engine.
-- Cisco Catalyst Center.
-- SolarWinds.
-- IP address management.
-- DNS.
-- Microsoft Active Directory.
-- Cisco Firepower Management Center.
+## Recovery scenarios
 
-Corrective actions should be based on the actual state of each affected system.
-
-Examples include:
-
-- Correcting device registration.
-- Removing unintended duplicate objects.
-- Restoring endpoint information.
-- Correcting IP address allocations.
-- Restoring DNS records.
-- Re-establishing monitoring functionality.
-- Completing partially executed operations.
-
-Recovery should not introduce additional inconsistencies between infrastructure systems.
-
-### Bulk operation recovery
-
-Unsuccessful bulk operations may affect multiple network devices.
-
-Recovery should establish:
-
-- Which devices were targeted.
-- Which devices were successfully processed.
-- Which devices were partially processed.
-- Which devices were not processed.
-- Which commands were applied.
-- Whether configuration changes were saved.
-- Whether management connectivity remains available.
-
-Repeating a bulk operation against the original target list without evaluating individual device state may introduce additional operational issues.
-
-Corrective actions should be limited to affected devices where practical.
-
-## Operational logs and recovery evidence
-
-Operational logs may assist in identifying completed activities and investigating unsuccessful operations.
-
-Relevant recovery evidence may include:
-
-- Application version information.
-- Menu option identifiers.
-- Execution timestamps.
-- Device command output.
-- Application error messages.
-- API response status information.
-- Configuration differences.
-- Infrastructure system records.
-- User-reported observations.
-
-Logs should be evaluated together with the actual state of affected devices and systems.
-
-Logs alone may not provide sufficient evidence that an operational change was completed successfully.
-
-Sensitive information must be removed or appropriately protected when diagnostic information is retained or shared.
-
-## Recovery objectives
-
-Recovery requirements should be established according to the application's operational importance and applicable continuity requirements.
-
-Two commonly used recovery objectives are:
-
-| Objective | Description |
+| Scenario | Primary recovery action |
 |---|---|
-| Recovery Time Objective (RTO) | The targeted maximum time required to restore an acceptable level of functionality. |
-| Recovery Point Objective (RPO) | The maximum acceptable amount of data loss measured in time. |
+| Source code corruption | Restore a validated repository revision. |
+| GitHub repository unavailable | Recover from an independent repository backup. |
+| Wiki unavailable | Recover from the separate Wiki backup. |
+| Shared configuration corruption | Restore compatible configuration files. |
+| Incorrect application release | Restore a previously validated application and configuration combination. |
+| Python dependency regression | Evaluate and recreate a compatible dependency environment. |
+| Workstation failure | Follow the workstation recovery procedure. |
+| SecureCRT configuration loss | Restore or recreate the SecureCRT configuration. |
+| Passbolt connectivity failure | Evaluate authorized offline credential access. |
+| Passbolt private key loss | Follow applicable account or private key recovery procedures. |
+| Incomplete provisioning | Investigate actual device and infrastructure system state. |
+| Suspected application compromise | Follow incident management procedures and restore trusted components. |
 
-Recovery objectives may differ between application components.
+## Recovery following a security incident
 
-For example, application source code, shared configuration files and credential resources may have different recovery requirements.
+Recovery following a security incident requires additional verification.
 
-Specific recovery objectives should be established through the applicable operational continuity and risk management processes.
+Previously available backups must not automatically be considered trustworthy.
 
-## Backup frequency and retention
+Recovery may require:
 
-Backup frequency and retention should reflect:
+- Verification of backup integrity.
+- Identification of a trusted recovery point.
+- Credential rotation or revocation.
+- Replacement of compromised cryptographic material.
+- Verification of repository and distribution permissions.
+- Validation of software dependencies.
+- Investigation of affected infrastructure systems.
 
-- Frequency of changes.
-- Operational importance.
-- Information sensitivity.
-- Recovery objectives.
-- Availability of alternative recovery sources.
-- Applicable information retention requirements.
-- Risk of unauthorized access or disclosure.
+Evidence preservation and incident response activities must follow applicable organizational procedures.
 
-The following backup considerations apply:
+Refer to [Information security](Information-security).
 
-| Component | Recommended backup trigger |
-|---|---|
-| Application source code | Significant changes and validated releases. |
-| Shared configuration files | Significant configuration changes and coordinated releases. |
-| Wiki documentation | Significant documentation changes and periodic backups. |
-| SecureCRT configuration | Significant changes to operational configuration. |
-| Installation resources | Introduction or replacement of required software. |
-| Dependency information | Significant releases and compatibility changes. |
-| Offline credential exports | Authorized continuity requirements and relevant credential changes. |
+## Recovery verification
 
-These triggers complement rather than replace any established organizational backup schedules.
+Recovery should be validated before unrestricted operational use.
 
-Retention of sensitive information must not exceed what is justified by its operational purpose and applicable requirements.
+The following checklist should be adapted to the affected components.
 
-## Backup protection
+### Application and configuration
 
-Backup data must be protected according to its contents and operational importance.
+- [ ] Intended application version restored.
+- [ ] Compatible configuration files available.
+- [ ] File integrity and permissions verified.
+- [ ] Required supporting files available.
+- [ ] Application initialization successful.
 
-Protection mechanisms should consider:
+### Execution environment
 
-- Access control.
-- Encryption.
-- Integrity protection.
-- Separation from operational storage.
-- Protection against unauthorized deletion.
-- Protection against malicious modification.
-- Controlled retention.
-- Secure disposal.
-- Availability during operational disruptions.
+- [ ] SecureCRT configuration functional.
+- [ ] Python scripting support functional.
+- [ ] Required Python dependencies available.
+- [ ] GnuPG functional.
+- [ ] Applicable serial and SSH connectivity verified.
 
-Backup locations should not depend exclusively on the same account, workstation or service as the operational data.
+### Authentication and authorization
 
-Where appropriate, backup mechanisms should provide independent historical recovery points.
+- [ ] Passbolt authentication successful.
+- [ ] Required credential resources available.
+- [ ] User authorization verified.
+- [ ] Target system authentication functional.
+- [ ] Offline functionality verified where applicable.
 
-### Sensitive backup data
+### Operational functionality
 
-Particular protection is required for backups containing:
+- [ ] Representative read-only operations successful.
+- [ ] Required infrastructure integrations functional.
+- [ ] Affected configuration operations validated where appropriate.
+- [ ] Actual infrastructure state verified.
+- [ ] Outstanding recovery issues documented.
 
-- Credentials.
-- Private cryptographic keys.
-- Offline credential exports.
-- Sensitive infrastructure configuration.
-- Personal configuration.
-- Operational logs.
-- Authentication-related information.
+## Backup protection and maintenance
 
-Sensitive backup data must not be included in public repositories or unauthorized storage services.
+Backup files must be protected according to their contents and information sensitivity.
 
-Backup protection should remain effective throughout the complete backup lifecycle.
+Source code, configuration files, credential material and operational logs may require different protection and retention arrangements.
 
-## Recovery testing
+Backup arrangements should include:
 
-Backup availability does not establish recoverability.
+- Independent recovery copies.
+- Restricted access.
+- Appropriate storage protection.
+- Historical recovery points where required.
+- Periodic restoration testing.
+- Controlled disposal of obsolete backups.
 
-Recovery procedures should be periodically tested to verify that required components can be restored and used.
+Recovery time and acceptable data loss should be established according to operational requirements.
 
-### Recovery test scenarios
+The existence of a backup file does not establish recoverability. Recovery procedures should be validated periodically and following significant architectural changes.
 
-Representative recovery scenarios may include:
-
-| Scenario | Validation objective |
-|---|---|
-| Source code loss | Restore the application repository and required revision history. |
-| Wiki loss | Restore documentation and navigation. |
-| Invalid configuration change | Restore a compatible configuration version. |
-| Unsuccessful release | Restore a previously validated application version. |
-| Workstation replacement | Recreate the complete execution environment. |
-| Python dependency failure | Restore compatible application functionality. |
-| SecureCRT configuration loss | Restore operational session and script settings. |
-| Passbolt unavailability | Verify authorized offline credential retrieval. |
-| Private key loss | Verify the applicable authorized key recovery procedure. |
-| Partial operational execution | Establish actual infrastructure state and perform controlled recovery. |
-
-Recovery testing should be performed without introducing unnecessary operational or information security risks.
-
-### Recovery test documentation
-
-Significant recovery tests should document:
-
-- Recovery scenario.
-- Tested components.
-- Recovery source.
-- Recovery procedure.
-- Expected result.
-- Actual result.
-- Time required.
-- Identified limitations.
-- Required corrective actions.
-
-Identified recovery limitations should be addressed or documented according to their operational impact.
-
-Refer to [Testing and validation](Testing-and-validation).
-
-## Recovery responsibilities
-
-Recovery activities may involve different operational and administrative responsibilities.
-
-| Area | Responsibility |
-|---|---|
-| Application source code | Maintain recoverable source code and release history. |
-| Shared configuration | Maintain recoverable and compatible configuration files. |
-| Documentation | Maintain recoverable application documentation. |
-| Local execution environment | Restore the required workstation software and configuration. |
-| Personal credentials | Maintain and recover authorized personal authentication information. |
-| Shared credentials | Maintain authorized access and continuity capabilities. |
-| Supporting infrastructure | Maintain system-specific backup and recovery capabilities. |
-| Operational recovery | Restore affected devices and infrastructure systems. |
-| Information security | Ensure appropriate protection and incident handling. |
-
-Specific responsibilities should be assigned according to the applicable organizational governance and operational management model.
-
-## Recovery checklist
-
-The following checklist should be adapted to the individual recovery scenario.
-
-### Assessment
-
-- [ ] Recovery scope established.
-- [ ] Affected components identified.
-- [ ] Operational impact evaluated.
-- [ ] Information security implications evaluated.
-- [ ] Suitable recovery sources identified.
-- [ ] Required authorization established.
-
-### Restoration
-
-- [ ] Required application version restored.
-- [ ] Compatible configuration files restored.
-- [ ] Required supporting files restored.
-- [ ] Execution environment verified.
-- [ ] Credential availability verified.
-- [ ] Access permissions verified.
-- [ ] External dependencies verified.
-
-### Validation
-
-- [ ] Application initialization verified.
-- [ ] Authentication and authorization verified.
-- [ ] Representative operational functionality verified.
-- [ ] Actual infrastructure state verified where applicable.
-- [ ] Outstanding limitations documented.
-- [ ] Required user communication completed.
-
-### Follow-up
-
-- [ ] Recovery outcome documented.
-- [ ] Cause of the recovery requirement evaluated.
-- [ ] Backup and recovery procedures reviewed.
-- [ ] Required improvements identified.
-- [ ] Relevant documentation updated.
-
-## Continuous improvement
-
-Backup and recovery capabilities should evolve alongside the application and its operational environment.
-
-Operational incidents, unsuccessful releases, configuration changes and recovery tests should be evaluated to identify opportunities for improvement.
-
-The objective is to maintain sufficient recovery capability without introducing unnecessary administrative complexity or duplication of sensitive information.
-
-Recovery procedures should remain practical, secure, documented and proportionate to the application's operational importance.
-
-## Related documentation
-
-| Page | Description |
-|---|---|
-| [Installation](Installation) | Restoration of the execution environment. |
-| [Requirements](Requirements) | Operational and technical prerequisites. |
-| [Architecture](Architecture) | Application architecture and dependencies. |
-| [Configuration files](Configuration-files) | Shared and user-specific configuration. |
-| [Credential management](Credential-management) | Authentication and offline credential access. |
-| [Release management](Release-management) | Version management and application rollback. |
-| [Testing and validation](Testing-and-validation) | Validation of recovery functionality. |
-| [Troubleshooting and known limitations](Troubleshooting-and-known-limitations) | Investigation of operational issues. |
-| [Information security](Information-security) | Protection of application and backup information. |
+Refer to [Information security](Information-security) and [Testing and validation](Testing-and-validation).
