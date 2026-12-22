@@ -119,21 +119,11 @@ This separation reduces duplication and limits the impact of changes to individu
 
 ### Encapsulation and shared state
 
-The use of global variables and shared mutable state should be minimized.
+Shared state is used for application-wide configuration, runtime information, session management and credential management.
 
-Functions should receive required information through explicit arguments and return relevant results whenever practical.
+Unnecessary dependencies on global state should be minimized.
 
-Shared state may be necessary for application-wide configuration, runtime information, session management and authentication.
-
-Where shared state is required:
-
-- Its purpose should be clearly defined.
-- Dependencies should be documented.
-- Unnecessary modification should be avoided.
-- Significant side effects should be identifiable.
-- Temporary state should be restored when appropriate.
-
-The objective is to maintain predictable function behavior within the constraints of the execution environment.
+Refer to [Development guidelines](Development-guidelines) for function design, parameter handling and management of shared mutable state.
 
 ## Local imports
 
@@ -299,41 +289,19 @@ Where the reason for a timing or synchronization mechanism is not apparent, the 
 
 ## Device abstraction
 
-The application is designed to provide standardized operational functionality across supported network device models.
+Hardware-specific characteristics are maintained in centralized model definitions in `models.json`.
 
-Hardware-specific and model-specific differences are maintained through centralized device model definitions and handled by the relevant application functions.
+Reusable functions and model-specific capability checks allow standardized operational workflows to support different device models without duplicating complete implementations.
 
-This approach reduces the need to duplicate complete operational workflows for individual device models.
-
-Model-specific behavior should, where practical, be implemented through:
-
-- Centralized model definitions.
-- Reusable functions.
-- Explicit capability checks.
-- Controlled conditional behavior.
-
-Device-specific exceptions should be documented when their purpose cannot easily be derived from the implementation.
-
-Refer to [Configuration files](Configuration-files) and [Supported devices](Supported-devices).
+Refer to [Supported devices](Supported-devices) for model identification, firmware management, interface definitions and hardware compatibility.
 
 ## Configuration architecture
 
-Application configuration is maintained separately from the Python source code.
+Application configuration is maintained separately from the Python source code to support portability, maintainability and environment-specific adaptation.
 
-The configuration architecture distinguishes between:
+Shared configuration and user-specific settings are maintained independently.
 
-- User-specific settings.
-- Application-wide settings.
-- Environment-specific configuration.
-- Device model definitions.
-- Network definitions.
-- Infrastructure system-specific definitions.
-
-This separation supports portability, maintainability and adaptation to changes in the operational environment.
-
-Kungsbacka-specific configuration should not be embedded directly in the Python source code when it can be maintained externally.
-
-Refer to [Configuration files](Configuration-files) for detailed information.
+Refer to [Configuration files](Configuration-files) for configuration structure, responsibilities and file management.
 
 ## Integration architecture
 
