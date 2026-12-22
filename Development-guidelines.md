@@ -38,7 +38,13 @@ The following conventions apply to the application:
 | Docstrings | Required for all functions. |
 | Architecture | Single Python source file. |
 
-Consistency with established project conventions takes precedence over introducing alternative formatting preferences.
+Project-specific conventions take precedence over general Python coding recommendations where explicit differences exist.
+
+Two-space indentation, local imports and the single-file architecture are intentional project conventions rather than temporary deviations.
+
+Changes to these conventions should be evaluated as architectural decisions rather than introduced through individual code changes.
+
+Refer to [Architecture](Architecture) for the rationale behind these conventions.
 
 ## Code readability
 
@@ -88,6 +94,13 @@ Examples of functional naming conventions include:
 |---|---|
 | `crt_` | SecureCRT functionality and user interaction. |
 | `mainmenu` | User-initiated operational entry points. |
+| `ise_` | Cisco Identity Services Engine integration. |
+| `dna_` | Cisco Catalyst Center integration. |
+| `sol_` | SolarWinds integration. |
+| `ps_` | PowerShell-related functionality. |
+| `dns_` | DNS-related functionality. |
+| `pb2_` | Passbolt authentication and credential management. |
+| `get_` | Retrieval and identification of information. |
 
 New prefixes should only be introduced when they represent a clearly defined functional area.
 
@@ -277,6 +290,22 @@ Intentional deviations related to SecureCRT runtime objects, local imports or es
 
 Static analysis complements, but does not replace, practical functional testing.
 
+### Interpretation of findings
+
+Static analysis tools provide complementary perspectives on application quality.
+
+| Tool | Primary focus |
+|---|---|
+| Pylint | Code quality, maintainability and potential programming errors. |
+| Mypy | Type consistency and correctness of function interfaces. |
+| Bandit | Potential security-related programming patterns. |
+
+Findings should be evaluated according to their actual technical and operational consequences.
+
+A clean static analysis result or a maximum Pylint score must not take precedence over operational reliability, security or established compatibility requirements.
+
+Changes introduced to resolve static analysis findings must preserve intended application behavior.
+
 ## Regular expressions
 
 Regular expressions are used throughout the application for input validation, data extraction and interpretation of network device output.
@@ -401,6 +430,14 @@ Multiline docstrings should provide meaningful information without unnecessarily
 
 Menu functions use structured docstrings containing metadata that is interpreted at runtime.
 
+Menu functions must use the `mainmenu` prefix followed by a numeric operation identifier consisting of one to three digits.
+
+Each operation identifier must be unique.
+
+Leading zeros should be avoided.
+
+The operation identifier is used for menu discovery and direct execution through SecureCRT script arguments.
+
 The first five content lines must contain the following information in the specified order:
 
 1. Menu title.
@@ -430,7 +467,11 @@ def mainmenu999() -> None:
 | `space` | Controls visual separation between menu entries. |
 | `ending` | Determines whether the main menu execution loop terminates after execution. |
 | `hidden` | Determines whether the operation is displayed in the main menu. |
-| `permission` | Defines the authorization group required to execute the operation. |
+| `permission` | Defines the single authorization group required to execute the operation. |
+
+The `permission` property must contain a single authorization group identifier corresponding to the centralized user group configuration.
+
+The `hidden` property controls menu visibility and must not be used as a substitute for authorization.
 
 The required metadata format must be preserved to ensure correct menu discovery, layout, visibility and execution behavior.
 
@@ -528,7 +569,17 @@ Before introducing a dependency, consider:
 - Additional transitive dependencies.
 - Impact on application initialization and distribution.
 
-Required third-party packages must be reflected in the application's centralized dependency configuration.
+Required third-party packages must be defined in the centralized dependency configuration in `settings.json`.
+
+Dependencies should be assigned to the appropriate user groups according to their intended functionality.
+
+Packages required by all users should be assigned to the common dependency group.
+
+Development-specific dependencies should remain separate from ordinary operational dependencies.
+
+Changes to imported third-party packages must be accompanied by corresponding updates to the dependency configuration.
+
+Refer to [Configuration files](Configuration-files) for dependency configuration and [Requirements](Requirements) for runtime prerequisites.
 
 Dependencies should not be added solely to replace straightforward and maintainable implementations.
 
@@ -538,20 +589,25 @@ Obsolete dependencies should be removed when they are no longer required.
 
 Security must be considered throughout application development and maintenance.
 
-The following principles apply:
+Developers must evaluate the security implications of changes affecting:
 
-- Do not embed credentials or private keys in the source code.
-- Use approved credential management mechanisms.
-- Validate external input before use.
-- Use encrypted communication where supported.
-- Validate server certificates where applicable.
-- Apply least privilege when interacting with external systems.
-- Avoid exposing sensitive information through logs and diagnostic output.
-- Handle generated files containing sensitive information securely.
-- Evaluate the security implications of new dependencies.
-- Document intentional security-related deviations and their rationale.
+- Authentication and authorization.
+- Credential retrieval and processing.
+- External system communication.
+- User input and external data.
+- Command execution.
+- File handling and temporary resources.
+- Logging and diagnostic output.
+- Cryptographic operations.
+- Third-party dependencies.
 
-Refer to [Information security](Information-security) for additional requirements and guidance.
+Security-related design decisions and intentional deviations must be documented with their technical rationale and associated limitations.
+
+Changes affecting established security mechanisms require appropriate validation before operational distribution.
+
+Application-specific security requirements and risks are maintained in [Information security](Information-security).
+
+Refer to [Credential management](Credential-management) for credential handling and [Testing and validation](Testing-and-validation) for security-related validation.
 
 ## Code review
 
@@ -593,20 +649,20 @@ Refer to [Testing and validation](Testing-and-validation) and [Release managemen
 
 ## Documentation maintenance
 
-Documentation is considered an integral part of the application.
+Documentation must be maintained alongside application development.
 
 Changes affecting functionality, prerequisites, configuration, dependencies or operational behavior must be reflected in the relevant documentation.
 
-Documentation should:
+Different documentation mechanisms serve different purposes.
 
-- Describe actual application behavior.
-- Explain significant technical decisions.
-- Document intentional deviations from established practices.
-- Preserve knowledge of platform-specific limitations and workarounds.
-- Remain consistent with the source code.
-- Avoid unnecessary duplication.
-- Remain independent of specific software versions unless version-specific information is relevant.
+| Documentation mechanism | Primary purpose |
+|---|---|
+| Source code comments | Explain implementation decisions, workarounds and non-obvious behavior. |
+| Function docstrings | Describe function purpose, interfaces, expected behavior and significant side effects. |
+| GitHub Wiki | Describe architecture, operational procedures, development conventions and technical considerations. |
+| Changelog | Record significant application changes. |
+| Configuration files | Define environment-specific configuration and operational parameters. |
 
-Source code comments, docstrings and Wiki documentation serve different purposes and should complement each other.
+Information should be maintained in its authoritative location rather than unnecessarily duplicated.
 
-Technical implementation details should be documented close to the relevant source code, while architectural decisions, operational guidance and development conventions should be maintained in the Wiki.
+Refer to the documentation principles and authoritative sources defined on [Home](Home).
