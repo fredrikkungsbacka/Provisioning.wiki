@@ -459,6 +459,14 @@ The potential operational impact, affected systems, required authorization and r
 
 Production infrastructure must not be used for uncontrolled experimentation.
 
+#### JWT refresh validation
+
+The application provides a dedicated JWT refresh test through `pb2_test_refresh()`.
+
+The test waits for the original access token to expire, performs an authenticated read operation and verifies that both tokens have been renewed without changing the authenticated user identity.
+
+The test requires user confirmation before waiting and limits the waiting period to 15 minutes.
+
 ## Test documentation
 
 Significant test activities should be documented sufficiently to support troubleshooting, knowledge transfer and future regression testing.
